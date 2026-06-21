@@ -82,6 +82,7 @@
 /* BLSP#6(BLSP2_QUP2) */
 &i2c_6 {
 	status = "ok";
+	qcom,disable-dma;
 	cxd224x-i2c@28 {
 		status = "ok";
 		compatible = "cxd224x-i2c";
