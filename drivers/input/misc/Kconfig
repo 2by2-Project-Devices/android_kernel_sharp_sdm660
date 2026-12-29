@@ -288,6 +288,14 @@ config INPUT_GP2A
 	  To compile this driver as a module, choose M here: the
 	  module will be called gp2ap002a00f.
 
+config INPUT_GP2AP030A00F
+	bool "Sharp GP2AP030A00F I2C light and proximity sensor driver"
+	depends on I2C && GPIOLIB && SHARP_SMEM_CUST
+	help
+	  Say Y here if you have a Sharp device with a Sharp GP2AP030A00F
+	  ambient light and proximity sensor. The adjusted values of the
+	  sensor are read from the shared memory.
+
 config INPUT_GPIO_BEEPER
 	tristate "Generic GPIO Beeper support"
 	depends on GPIOLIB || COMPILE_TEST

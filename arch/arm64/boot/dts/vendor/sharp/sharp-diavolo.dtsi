@@ -39,6 +39,7 @@
 		compatible = "sharp,gp2ap030";
 		status = "ok";
 		reg = <0x39>;
+		vdd-supply = <&pm660l_l5>;
 		qcom,prox-int-gpio  = <&tlmm 71 0x00>;
 		interrupt-parent  = <&tlmm>;
 		interrupts = <71 0>;
