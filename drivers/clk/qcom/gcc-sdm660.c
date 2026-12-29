@@ -302,7 +302,19 @@ static struct clk_rcg2 blsp1_qup1_i2c_apps_clk_src = {
 };
 
 static const struct freq_tbl ftbl_blsp1_qup1_spi_apps_clk_src[] = {
+#if defined(CONFIG_ARCH_DIAVOLO)
+	F(400000, P_XO, 12, 1, 4),
+	F(600000, P_XO, 8, 1, 4),
+	F(800000, P_XO, 12, 1, 2),
 	F(960000, P_XO, 10, 1, 2),
+	F(1100000, P_GPLL0_OUT_MAIN, 5, 1, 109),
+	F(1720000, P_GPLL0_OUT_MAIN, 4, 1, 87),
+	F(2000000, P_GPLL0_OUT_MAIN, 10, 1, 30),
+	F(3200000, P_XO, 2, 1, 3),
+	F(4000000, P_GPLL0_OUT_MAIN, 10, 1, 15),
+#else
+	F(960000, P_XO, 10, 1, 2),
+#endif
 	F(4800000, P_XO, 4, 0, 0),
 	F(9600000, P_XO, 2, 0, 0),
 	F(15000000, P_GPLL0_OUT_MAIN, 10, 1, 4),
