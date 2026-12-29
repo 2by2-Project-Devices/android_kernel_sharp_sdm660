@@ -245,6 +245,7 @@
 
 	tunctrl {
 		compatible = "tunctrl";
+		vdd-supply = <&pm660l_l6>;
 		qcom,dtv-en-gpio = <&tlmm  68 0x00>;
 		qcom,spi-mosi-gpio = <&tlmm 00 0x00>;
 		qcom,spi-miso-gpio = <&tlmm 01 0x00>;

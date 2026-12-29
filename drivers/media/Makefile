@@ -32,5 +32,6 @@ obj-$(CONFIG_CEC_CORE) += cec/
 #
 
 obj-y += common/ platform/ pci/ usb/ mmc/ firewire/ spi/
+obj-$(CONFIG_SHARP_DTV_TUNERDEV) += shtunerdrv/
 obj-$(CONFIG_VIDEO_DEV) += radio/
 

@@ -1,10 +1,7 @@
-# drivers/media/shtunerdrv/Kconfig
-
-menu "SHARP DTV Tuner Configuration"
-
 config SHARP_DTV_TUNERDEV
-	tristate "set SHARP DTV tuner dev."
-	default n
-
-
-endmenu
+	bool "Sharp TV tuner support"
+	depends on SPI && OF && REGULATOR
+	help
+	  This enables the drivers which control the supply and the enable
+	  pin of the TV tuner on Sharp devices, and read the transport stream
+	  from it. The tuner itself is driven from the user space.
