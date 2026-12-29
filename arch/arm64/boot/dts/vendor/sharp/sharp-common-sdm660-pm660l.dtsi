@@ -1,0 +1,214 @@
+/* Copyright (c) 2016-2017, The Linux Foundation. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+
+/*****************************************/
+/*  pm660l: qcom,pm660l alias              */
+/*****************************************/
+
+&spmi_bus {
+	qcom,pm660l@2 {
+	};
+
+	qcom,pm660l@3 {
+	};
+};
+
+/*****************************************/
+/*  pm660l-gpios: qpnp-pin                */
+/*****************************************/
+&pm660l_gpios {
+	gpio@c000 {	/* GPIO_1 */
+		/* I/PD/L */	/* - */
+		qcom,mode = <0>;			/* DIG_IN */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <4>;			/* PULL_DN */
+		qcom,vin-sel = <1>;			/* Vin1, L13, 1.8V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+
+	gpio@c100 {	/* GPIO_2 */
+		/* Qualcomm Settings */	/* LPI_PWR_EN */
+	};
+
+	gpio@c200 {	/* GPIO_3 */
+		/* O/NP/0 */	/* CAM_POW1 */
+		qcom,mode = <1>;			/* DIG_OUT */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <5>;			/* NO_PULL */
+		qcom,vin-sel = <0>;			/* Vin0, VPH_PWR, 3.6V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+
+	gpio@c300 {	/* GPIO_4 */
+		/* O/NP/0 */	/* CAM_POW2 */
+		qcom,mode = <1>;			/* DIG_OUT */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <5>;			/* NO_PULL */
+		qcom,vin-sel = <0>;			/* Vin0, VPH_PWR, 3.6V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+
+	gpio@c400 {	/* GPIO_5 */
+		/* I/PD/L */	/* - */
+		qcom,mode = <0>;			/* DIG_IN */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <4>;			/* PULL_DN */
+		qcom,vin-sel = <0>;			/* Vin0, VPH_PWR, 3.6V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+
+	gpio@c500 {	/* GPIO_6 */
+		/* I/NP/Z(H) */	/* LCD_DETIN */
+		qcom,mode = <0>;			/* DIG_IN */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <5>;			/* NO_PULL */
+		qcom,vin-sel = <1>;			/* Vin1, L13, 1.8V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+
+	gpio@c600 {	/* GPIO_7 */
+		/* I/PU,30uA/H */	/* DOWN_KEY */
+		qcom,mode = <0>;			/* DIG_IN */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <1>;			/* ENABLE */
+		qcom,pull = <0>;			/* PULL_UP_30 */
+		qcom,vin-sel = <1>;			/* Vin1, L13, 1.8V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENSABLE */
+		status = "okay";
+	};
+
+	gpio@c700 {	/* GPIO_8 */
+		/* I/PD/L */	/* - */
+		qcom,mode = <0>;			/* DIG_IN */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <4>;			/* PULL_DN */
+		qcom,vin-sel = <0>;			/* Vin0, VPH_PWR, 3.6V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+
+	gpio@c800 {	/* GPIO_9 */
+		/* Qualcomm Settings */	/* WCSS_VCTRL */
+	};
+
+	gpio@c900 {	/* GPIO_10 */
+		/* Qualcomm Settings */	/* SLB */
+	};
+
+	gpio@ca00 {	/* GPIO_11 */
+		/* Qualcomm Settings */	/* LP4X_CTRL_BUCK_EN */
+	};
+
+	gpio@cb00 {	/* GPIO_12 */
+		/* Qualcomm Settings */	/* LP4X_BUCK_MODE */
+	};
+};
+
+/*****************************************/
+/*  pm660l: rpm-regulator                 */
+/*****************************************/
+
+&pm660l_l1 { /* pm660l_l1 */
+};
+
+&pm660l_l2 { /* pm660l_l2 */
+};
+
+&pm660l_l3 { /* pm660l_l3 */	/* Touch  VDD(2.95V/600mA) */
+//	regulator-always-on;
+	qcom,pull-down-enable = <1>;
+//	qcom,auto-mode-enable = <0>;
+	regulator-min-microvolt = <3000000>;
+	regulator-max-microvolt = <3000000>;
+	qcom,init-voltage = <3000000>;
+	status = "okay";
+};
+
+&pm660l_l4 { /* pm660l_l4 */	/* eMMC (eMMC VDD) (2.95V/600mA) */
+	regulator-always-on;
+	qcom,pull-down-enable = <1>;
+//	qcom,auto-mode-enable = <0>;
+	regulator-min-microvolt = <2950000>;
+	regulator-max-microvolt = <2950000>;
+	qcom,init-voltage = <2950000>;
+	status = "okay";
+};
+
+&pm660l_l5 { /* pm660l_l5 */	/* ProximitySensor VCC(2.95V) */
+//	regulator-always-on;
+	qcom,pull-down-enable = <1>;
+	qcom,auto-mode-enable = <0>;
+	regulator-min-microvolt = <2950000>;
+	regulator-max-microvolt = <2950000>;
+	qcom,init-voltage = <2950000>;
+	status = "okay";
+};
+
+&pm660l_l6 { /* pm660l_l6 */	/* DTV_Frontend(2.8V) */
+//	regulator-always-on;
+	qcom,pull-down-enable = <1>;
+//	qcom,auto-mode-enable = <0>;
+	regulator-min-microvolt = <2800000>;
+	regulator-max-microvolt = <2800000>;
+	qcom,init-voltage = <2800000>;
+	status = "okay";
+};
+
+&pm660l_l7 { /* pm660l_l7 */	/* SDM USB PHY  (SDM USB1_HS) (3.125V/150mA) */
+};
+
+&pm660l_l8 { /* pm660l_l8 */	/* MainCAM-AF (3.3V/600mA) */
+//	regulator-always-on;
+	qcom,pull-down-enable = <1>;
+//	qcom,auto-mode-enable = <0>;
+	regulator-min-microvolt = <2400000>;
+	regulator-max-microvolt = <2400000>;
+	qcom,init-voltage = <2400000>;
+	status = "okay";
+};
+
+&pm660l_l9_level { /* pm660l_l9_level */
+};
+
+&pm660l_l9_floor_level { /* pm660l_l9_floor_level */
+};
+
+&pm660l_l10_level { /* pm660l_l10_level */
+};
+
+&pm660l_l10_floor_level { /* pm660l_l10_floor_level */
+};

@@ -1,0 +1,153 @@
+/* Copyright (c) 2017, The Linux Foundation. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+#include "sharp-shdisp-dsi-panel-hayabusa-dual-qe-1080p-video.dtsi"
+#include "sharp-shdisp-dsi-panel-hayabusa-dual-sk-1080p-video.dtsi"
+#include "sharp-shdisp-dsi-panel-hayabusa-dual-qd-1080p-video.dtsi"
+#include "sharp-shdisp-panel-det-diavolo.dtsi"
+#include "sharp-shled-leds-diavolo.dtsi"
+
+&mdss_mdp {
+	/delete-node/ qcom,mdss_dsi_truly_1080p_video;
+};
+
+&dsi_panel_pwr_supply {
+
+    // wqhd-vddio (L11A_1P8)
+    qcom,panel-supply-entry@0 {
+        qcom,supply-post-on-sleep = <10>;
+        qcom,supply-post-off-sleep = <60>;
+    };
+
+    qcom,panel-supply-entry@1 {
+        qcom,supply-post-on-sleep = <9>;            // lab(4) + ibb(5)
+        qcom,supply-post-off-sleep = <3>;
+    };
+
+    qcom,panel-supply-entry@2 {
+//        qcom,supply-post-on-sleep = <5>;
+        qcom,supply-pre-off-sleep = <80>;           // after HW Reset
+        qcom,supply-post-off-sleep = <4>;
+    };
+};
+
+&mdss_mdp {
+	qcom,mdss-pref-prim-intf = "dsi";
+};
+
+
+&mdss_dsi {
+	hw-config = "split_dsi";
+};
+
+&mdss_dsi0 {
+	qcom,dsi-pref-prim-pan=<&dsi_shdisp_hayabusa_video>;
+
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-1;
+	/delete-property/ qcom,platform-te-gpio;
+
+	/delete-property/ vdda-3p3-supply;
+
+	qcom,platform-reset-gpio = <&tlmm 53 0>;
+
+	/delete-property/qcom,platform-enable-gpio;
+	/delete-property/qcom,platform-bklight-en-gpio;
+
+	clocks = <&clock_mmss MMSS_MDSS_BYTE0_CLK>,
+		 <&clock_mmss MMSS_MDSS_PCLK0_CLK>,
+		 <&clock_mmss MMSS_MDSS_ESC0_CLK>,
+		 <&clock_mmss BYTE0_CLK_SRC>,
+		 <&clock_mmss PCLK0_CLK_SRC>,
+		 <&clock_mmss MMSS_MDSS_BYTE0_INTF_CLK>,
+		 <&clock_rpmcc RPM_LN_BB_CLK2>;
+	clock-names = "byte_clk", "pixel_clk", "core_clk",
+		"byte_clk_rcg", "pixel_clk_rcg",
+		"byte_intf_clk",
+		"ext_clk";
+};
+
+&mdss_dsi1 {
+	qcom,dsi-pref-prim-pan=<&dsi_shdisp_hayabusa_video>;
+
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-1;
+	/delete-property/ qcom,platform-te-gpio;
+};
+
+&pm660l_wled {
+	qcom,fs-curr-ua = <25000>;
+	qcom,led-strings-list = [00 01];
+};
+
+&tlmm {
+	/delete-node/wsa-vi;
+};
+
+&lcdb_ldo_vreg {
+	qcom,ldo-voltage-mv = <5800>;
+};
+
+&lcdb_ncp_vreg {
+	qcom,ncp-voltage-mv = <5700>;
+};
+
+&mdss_dsi0_pll {
+	/delete-property/ qcom,dsi-pll-ssc-en;
+	/delete-property/ qcom,dsi-pll-ssc-mode;
+};
+
+&mdss_dsi1_pll {
+	/delete-property/ qcom,dsi-pll-ssc-en;
+	/delete-property/ qcom,dsi-pll-ssc-mode;
+};
+
+&red_led {
+	/delete-property/ linux,default-trigger;
+
+	qcom,use-blink;
+	qcom,duty-pcts = [00 64];
+	qcom,lut-flags = <27>;
+	qcom,pause-hi = <120>;
+	qcom,pause-lo = <4830>;
+	qcom,pwm-us = <1000>;
+	qcom,ramp-step-ms = <30>;
+	qcom,start-idx = <0>;
+};
+&green_led {
+	/delete-property/ linux,default-trigger;
+
+	qcom,use-blink;
+	qcom,duty-pcts = [00 64];
+	qcom,lut-flags = <27>;
+	qcom,pause-hi = <120>;
+	qcom,pause-lo = <4830>;
+	qcom,pwm-us = <1000>;
+	qcom,ramp-step-ms = <30>;
+	qcom,start-idx = <0>;
+};
+&blue_led {
+	/delete-property/ linux,default-trigger;
+
+	qcom,use-blink;
+	qcom,duty-pcts = [00 64];
+	qcom,lut-flags = <27>;
+	qcom,pause-hi = <120>;
+	qcom,pause-lo = <4830>;
+	qcom,pwm-us = <1000>;
+	qcom,ramp-step-ms = <30>;
+	qcom,start-idx = <0>;
+};
+&soc {
+	/delete-node/ mdss_hdmi_tx;
+};

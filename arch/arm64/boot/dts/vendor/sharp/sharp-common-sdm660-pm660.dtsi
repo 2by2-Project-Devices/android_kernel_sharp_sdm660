@@ -1,0 +1,381 @@
+/* Copyright (c) 2016-2017, The Linux Foundation. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+
+#include "sharp-common-chg-param_sdm660-pm660.dtsi"
+
+/*****************************************/
+/*  pm660: qcom,pm660 alias              */
+/*****************************************/
+
+&spmi_bus {
+	qcom,pm660@0 {
+		qcom,power-on@800 {
+			qcom,pon_2 {
+				linux,code = <115>;
+			};
+		};
+		qcom,coincell@2800 {
+			compatible = "qcom,qpnp-coincell";
+			reg = <0x2800 0x100>;
+			qcom,charge-enable = <0>;
+		};
+	};
+
+	qcom,pm660@1 {
+	};
+};
+
+/*****************************************/
+/*  pm660-gpios: qpnp-pin                */
+/*****************************************/
+&pm660_gpios {
+//	gpio@c000 {	/* GPIO_01 */
+//		/* I/PD/L */	/* - */
+//		qcom,mode = <0>;			/* DIG_IN */
+//		qcom,output-type = <0>;		/* CMOS */
+//		qcom,invert = <0>;			/* DISABLE */
+//		qcom,pull = <4>;			/* PULL_DN */
+//		qcom,vin-sel = <1>;			/* Vin1, L13, 1.8V */
+//		qcom,out-strength = <1>;	/* LOW */
+//		qcom,src-sel = <0>;			/* CONSTANT */
+//		qcom,master-en = <1>;		/* ENABLE */
+//		status = "okay";
+//	};
+
+	gpio@c100 {	/* GPIO_02 */
+		/* I/PD/L */	/* - */
+		qcom,mode = <0>;			/* DIG_IN */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <4>;			/* PULL_DN */
+		qcom,vin-sel = <0>;			/* Vin0, VPH_PWR, 3.6V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+
+	gpio@c200 {	/* GPIO_03 */
+		/* I/PD/L */	/* - */
+		qcom,mode = <0>;			/* DIG_IN */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <4>;			/* PULL_DN */
+		qcom,vin-sel = <0>;			/* Vin0, VPH_PWR, 3.6V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+
+//	gpio@c300 {	/* GPIO_04 */
+//		/* I/NP/L */	/* NFC_CLK_EN */
+//		qcom,mode = <0>;			/* DIG_IN */
+//		qcom,output-type = <0>;		/* CMOS */
+//		qcom,invert = <0>;			/* DISABLE */
+//		qcom,pull = <5>;			/* NO_PULL */
+//		qcom,vin-sel = <1>;			/* Vin1, L13, 1.8V */
+//		qcom,out-strength = <1>;	/* LOW */
+//		qcom,src-sel = <2>;			/* QPNP_PIN_SEL_FUNC_1 */
+//		qcom,master-en = <1>;		/* ENABLE */
+//		status = "okay";
+//	};
+
+	gpio@c400 {	/* GPIO_05 */
+		/* Qualcomm Settings */	/* WLAN_SW_CTRL*/
+	};
+
+	gpio@c500 {	/* GPIO_06 */
+		/* I/PU/H */	/* - */
+		qcom,mode = <0>;			/* DIG_IN */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <0>;			/* PULL_UP_30uA */
+		qcom,vin-sel = <0>;			/* Vin0, VPH_PWR, 3.6V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+
+	gpio@c600 {	/* GPIO_07 */
+		/* Qualcomm Settings */	/* BUA */
+	};
+
+	gpio@c700 {	/* GPIO_08 */
+		/* Qualcomm Settings */	/* SLB */
+	};
+
+	gpio@c800 {	/* GPIO_09 */
+		/* Qualcomm Settings */	/* TYPEC_UUSB_SEL */
+	};
+
+	gpio@c900 {	/* GPIO_10 */
+		/* Qualcomm Settings */	/* WCSS_VCTRL */
+	};
+
+	gpio@ca00 {	/* GPIO_11 */
+		/* I/PD/L */	/* - */
+		qcom,mode = <0>;			/* DIG_IN */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <4>;			/* PULL_DN */
+		qcom,vin-sel = <0>;			/* Vin0, VPH_PWR, 3.6V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+
+	gpio@cb00 {	/* GPIO_12 */
+		/* Qualcomm Settings */	/* WIPWR_DIV2_EN */
+	};
+
+	gpio@cc00 {	/* GPIO_13 */
+		/* I/PD/L */	/* - */
+		qcom,mode = <0>;			/* DIG_IN */
+		qcom,output-type = <0>;		/* CMOS */
+		qcom,invert = <0>;			/* DISABLE */
+		qcom,pull = <4>;			/* PULL_DN */
+		qcom,vin-sel = <0>;			/* Vin0, VPH_PWR, 3.6V */
+		qcom,out-strength = <1>;	/* LOW */
+		qcom,src-sel = <0>;			/* CONSTANT */
+		qcom,master-en = <1>;		/* ENABLE */
+		status = "okay";
+	};
+};
+
+/*****************************************/
+/*  pm660: rpm-regulator                 */
+/*****************************************/
+
+&pm660_l1 { /* pm660_l1 */
+};
+
+&pm660_l2 { /* pm660_l2 */
+};
+
+&pm660_l3 { /* pm660_l3 */
+};
+
+//&pm660_l4 { /* pm660_l4 */
+//};
+
+&pm660_l5 { /* pm660_l5 */
+};
+
+&pm660_l6 { /* pm660_l6 */
+};
+
+&pm660_l7 { /* pm660_l7 */
+};
+
+&pm660_l8 { /* pm660_l8 */	/* EMCC/UFS VCCQ (LPDDR4x VDDQ) */
+	regulator-always-on;
+	qcom,pull-down-enable = <1>;
+//	qcom,auto-mode-enable = <0>;
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <1800000>;
+	qcom,init-voltage = <1800000>;
+	status = "okay";
+};
+
+&pm660_l9 { /* pm660_l9 */
+};
+
+&pm660_l10 { /* pm660_l10 */
+};
+
+&pm660_l11 { /* pm660_l11 */	/* Display,VDDIO (1.8V/150mA) */
+//	regulator-always-on;
+	qcom,pull-down-enable = <1>;
+	qcom,auto-mode-enable = <0>;
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <1800000>;
+	qcom,init-voltage = <1800000>;
+	status = "okay";
+};
+
+&pm660_l12 { /* pm660_l12 */
+};
+
+&pm660_l13 { /* pm660_l13 */
+};
+
+&pm660_l14 { /* pm660_l14 */	/* FingerPrint VCC (1.8V) */
+//	regulator-always-on;
+	qcom,pull-down-enable = <1>;
+	qcom,auto-mode-enable = <0>;
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <1800000>;
+	qcom,init-voltage = <1800000>;
+	status = "okay";
+};
+
+&pm660_l15 { /* pm660_l15 */
+};
+
+//&pm660_l16 { /* pm660_l16 */
+//};
+
+&pm660_l17 { /* pm660_l17 */	/* Touch  VBUS(1.8V/150mA) */
+//	regulator-always-on;
+	qcom,pull-down-enable = <1>;
+//	qcom,auto-mode-enable = <0>;
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <1800000>;
+	qcom,init-voltage = <1800000>;
+	status = "okay";
+};
+
+//&pm660_l18 { /* pm660_l18 */	/* unused */
+//};
+
+&pm660_l19 { /* pm660_l19 */
+};
+
+/*****************************************/
+/*  qpnp-adc-voltage                     */
+/*****************************************/
+&pm660_vadc {
+	chan@4e { /* emmc_therm --> lcd_therm */
+		label = "lcd_therm";
+		reg = <0x4e>;
+		qcom,decimation = <2>;
+		qcom,pre-div-channel-scaling = <0>;
+		qcom,calibration-type = "ratiometric";
+		qcom,scale-function = <2>;
+		qcom,hw-settle-time = <2>;
+		qcom,fast-avg-setup = <0>;
+		/delete-property/ qcom,vadc-thermal-node;
+	};
+
+	chan@4f { /* pa_therm1 */
+		label = "pa_therm1";
+		reg = <0x4f>;
+		qcom,decimation = <2>;
+		qcom,pre-div-channel-scaling = <0>;
+		qcom,calibration-type = "ratiometric";
+		qcom,scale-function = <2>;
+		qcom,hw-settle-time = <2>;
+		qcom,fast-avg-setup = <0>;
+		/delete-property/ qcom,vadc-thermal-node;
+	};
+
+	chan@50 { /* pa_therm2 */
+		label = "pa_therm2";
+		reg = <0x50>;
+		qcom,decimation = <2>;
+		qcom,pre-div-channel-scaling = <0>;
+		qcom,calibration-type = "ratiometric";
+		qcom,scale-function = <2>;
+		qcom,hw-settle-time = <2>;
+		qcom,fast-avg-setup = <0>;
+	};
+
+	chan@51 { /* quiet_therm --> cam_therm */
+		label = "cam_therm";
+		reg = <0x51>;
+		qcom,decimation = <2>;
+		qcom,pre-div-channel-scaling = <0>;
+		qcom,calibration-type = "ratiometric";
+		qcom,scale-function = <2>;
+		qcom,hw-settle-time = <2>;
+		qcom,fast-avg-setup = <0>;
+	};
+};
+
+/*****************************************/
+/*  qpnp-vadc-tm                         */
+/*****************************************/
+&pm660_adc_tm  {
+	chan@4e { /* emmc_therm --> lcd_therm */
+		label = "lcd_therm";
+		reg = <0x4e>;
+		qcom,pre-div-channel-scaling = <0>;
+		qcom,calibration-type = "ratiometric";
+		qcom,scale-function = <2>;
+		qcom,hw-settle-time = <2>;
+		qcom,btm-channel-number = <0x90>;
+		qcom,thermal-node;
+	};
+
+	chan@4f { /* pa_therm1 */
+		label = "pa_therm1";
+		reg = <0x4f>;
+		qcom,pre-div-channel-scaling = <0>;
+		qcom,calibration-type = "ratiometric";
+		qcom,scale-function = <2>;
+		qcom,hw-settle-time = <2>;
+		qcom,btm-channel-number = <0x88>;
+		qcom,thermal-node;
+	};
+
+	chan@50 { /* pa_therm2 */
+		label = "pa_therm2";
+		reg = <0x50>;
+		qcom,pre-div-channel-scaling = <0>;
+		qcom,calibration-type = "ratiometric";
+		qcom,scale-function = <2>;
+		qcom,hw-settle-time = <2>;
+		qcom,btm-channel-number = <0x80>;
+		qcom,thermal-node;
+	};
+
+	chan@51 { /* quiet_therm --> cam_therm */
+		label = "cam_therm";
+		reg = <0x51>;
+		qcom,pre-div-channel-scaling = <0>;
+		qcom,calibration-type = "ratiometric";
+		qcom,scale-function = <2>;
+		qcom,hw-settle-time = <2>;
+		qcom,btm-channel-number = <0x70>;
+		qcom,thermal-node;
+	};
+};
+
+/*****************************************/
+/*  pm660_charger                        */
+/*****************************************/
+&pm660_charger {
+	qcom,pm-vadc = <&pm660_vadc>;
+};
+
+/{
+	sharp_660_1st_batterydata: qcom,battery-data {
+		#include "fg-gen3-batterydata-sharp-660-1st.dtsi"
+	};
+};
+
+
+/*****************************************/
+/*  pm660_fg                             */
+/*****************************************/
+&pm660_fg {
+	io-channels = <&pm660_rradc 0>,<&pm660_rradc 2>;
+	io-channel-names = "rradc_batt_id","skin_temp";
+	qcom,battery-data = <&sharp_660_1st_batterydata>;
+};
+
+/*****************************************/
+/*  SHARP Device Drivers                 */
+/*****************************************/
+&soc {
+	/*---------------------------------------*/
+	/*  Battery Control Driver               */
+	/*---------------------------------------*/
+	sharp,shbatt {
+		compatible = "sharp,shbatt";
+		qcom,shbatt-pm-vadc = <&pm660_vadc>;
+		status = "ok";
+	};
+};

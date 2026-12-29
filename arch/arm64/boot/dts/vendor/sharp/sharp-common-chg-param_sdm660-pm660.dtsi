@@ -1,0 +1,82 @@
+/* Copyright (c) 2017, The Linux Foundation. All rights reserved.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 and
+ * only version 2 as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+
+
+/****************************************/
+/* pm660_charger		*/
+/****************************************/
+&pm660_charger {
+	/delete-property/ qcom,batteryless-platform;
+	qcom,fcc-max-ua = <1750000>;
+	qcom,fv-max-uv = <4350000>;
+	qcom,usb-icl-ua = <1500000>;
+	qcom,usb-ocl-ua = <1500000>;
+	qcom,wipower-max-uw = <5000000>;
+	qcom,thermal-mitigation = <3000000 1500000 1400000 1200000 1100000 1000000 900000 700000 600000 500000 400000 300000 0>;
+	qcom,float-option = <2>;
+	qcom,auto-recharge-soc;
+	/delete-property/ qcom,micro-usb;
+	qcom,otg-cl-ua = <500000>;
+};
+
+/****************************************/
+/* pm660_fg		*/
+/****************************************/
+&pm660_fg {
+	qcom,fg-cutoff-voltage = <3350>;
+	qcom,fg-empty-voltage = <3100>;
+	 qcom,fg-recharge-voltage = <4000>;
+	qcom,fg-chg-term-current = <100>;
+	qcom,fg-sys-term-current = <(-175)>;
+	qcom,fg-delta-soc-thr = <16>;
+	qcom,fg-recharge-soc-thr = <90>;
+	qcom,fg-rsense-sel = <0>;
+	qcom,fg-jeita-thresholds = <0 15 45 55>;
+	qcom,cl-start-capacity = <40>;
+	qcom,cl-min-temp = <150>;
+	qcom,cl-max-temp = <400>;
+	qcom,cl-max-increment = <20>;
+	qcom,cl-max-decrement = <20>;
+	qcom,cl-max-increment-2nd = <10>;
+	qcom,cl-max-decrement-2nd = <10>;
+	qcom,fg-jeita-hyst-temp = <2>;
+	qcom,fg-batt-temp-delta = <2>;
+	qcom,hold-soc-while-full;
+	qcom,fg-auto-recharge-soc;
+	qcom,slope-limit-temp-threshold = <100>;
+	qcom,slope-limit-coeffs = <2 2 2 2>;
+	qcom,ibatt-cutoff = <819>;
+	qcom,cl-high-thresh = <45>;
+	qcom,cl-low-thresh = <45>;
+};
+
+/****************************************/
+/* soc		*/
+/****************************************/
+&soc {
+	qcom,bcl {
+	qcom,bcl-enable;
+	qcom,bcl-framework-interface;
+	qcom,bcl-freq-control-list = <&CPU4 &CPU5 &CPU6 &CPU7>;
+	qcom,bcl-hotplug-list = <&CPU4 &CPU5 &CPU6 &CPU7>;
+	qcom,bcl-soc-hotplug-list = <&CPU4 &CPU5 &CPU6 &CPU7>;
+		qcom,ibat-monitor {
+	qcom,low-threshold-uamp = <3400000>;
+	qcom,high-threshold-uamp = <4200000>;
+	qcom,mitigation-freq-khz = <576000>;
+	qcom,vph-high-threshold-uv = <3600000>;
+	qcom,vph-low-threshold-uv = <3400000>;
+	qcom,soc-low-threshold = <5>;
+		};
+	};
+};
+
