@@ -151,6 +151,15 @@ config FB_MSM_MDSS_MDP3
 	The MDP3 provides support for an older version display controller.
 	Included in latest display sub-system, known as MDSS.
 
+config FB_MSM_MDSS_SHARP
+	depends on FB_MSM_MDSS && SHARP_SMEM_CUST
+	bool "Sharp display customizations"
+	help
+	The customizations for the devices with the "hayabusa" panels of
+	Sharp provide support for: the external clock of the panel, the
+	factory-adjusted parameters passed by the bootloader, detection of
+	panel abnormalities and the non-linear backlight.
+
 config FB_MSM_MDSS_XLOG_DEBUG
 	depends on FB_MSM_MDSS
 	bool "Enable MDSS debugging"

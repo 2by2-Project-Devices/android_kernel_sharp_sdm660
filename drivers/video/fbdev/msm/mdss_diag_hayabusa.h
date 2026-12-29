@@ -16,8 +16,7 @@
 #ifndef MDSS_DIAG_HAYABUSA_H
 #define MDSS_DIAG_HAYABUSA_H
 
-#ifdef MDSS_DIAG_PANEL_GMM_VOLTAGE
-struct mdss_diag_panel_pad mdss_diag_hayabusa_gmm_R[] = {
+static struct mdss_diag_panel_pad mdss_diag_hayabusa_gmm_R[] = {
 	{0x20, 0x75},
 	{0x20, 0x76},
 	{0x20, 0x77},
@@ -140,7 +139,7 @@ struct mdss_diag_panel_pad mdss_diag_hayabusa_gmm_R[] = {
 	{0x20, 0xEE},
 };
 
-struct mdss_diag_panel_pad mdss_diag_hayabusa_gmm_G[] = {
+static struct mdss_diag_panel_pad mdss_diag_hayabusa_gmm_G[] = {
 	{0x20, 0xEF},
 	{0x20, 0xF0},
 	{0x20, 0xF1},
@@ -263,7 +262,7 @@ struct mdss_diag_panel_pad mdss_diag_hayabusa_gmm_G[] = {
 	{0x21, 0x70},
 };
 
-struct mdss_diag_panel_pad mdss_diag_hayabusa_gmm_B[] = {
+static struct mdss_diag_panel_pad mdss_diag_hayabusa_gmm_B[] = {
 	{0x21, 0x71},
 	{0x21, 0x72},
 	{0x21, 0x73},
@@ -386,7 +385,7 @@ struct mdss_diag_panel_pad mdss_diag_hayabusa_gmm_B[] = {
 	{0x21, 0xEA},
 };
 
-struct mdss_diag_panel_pad mdss_diag_hayabusa_volt[] = {
+static struct mdss_diag_panel_pad mdss_diag_hayabusa_volt[] = {
 	{0x20, 0x06}, // VGH
 	{0x20, 0x07}, // VGL
 	{0x20, 0x0D}, // GVDDP
@@ -396,7 +395,7 @@ struct mdss_diag_panel_pad mdss_diag_hayabusa_volt[] = {
 	{0x20, 0x12}, // VGLO
 };
 
-struct mdss_diag_panel_pad mdss_diag_hayabusa_advgmm[] = {
+static struct mdss_diag_panel_pad mdss_diag_hayabusa_advgmm[] = {
     // R
     {0x22, 0xA9},
     {0x22, 0xAA},
@@ -434,13 +433,12 @@ struct mdss_diag_panel_pad mdss_diag_hayabusa_advgmm[] = {
     {0x22, 0xC6}
 };
 
-const struct mdss_diag_pad_item mdss_diag_hayabusa_gmm_volt_pads[] = {
+static const struct mdss_diag_pad_item mdss_diag_hayabusa_gmm_volt_pads[] = {
 	{mdss_diag_hayabusa_volt,   ARRAY_SIZE(mdss_diag_hayabusa_volt)},
 	{mdss_diag_hayabusa_gmm_R,  ARRAY_SIZE(mdss_diag_hayabusa_gmm_R)},
 	{mdss_diag_hayabusa_gmm_G,  ARRAY_SIZE(mdss_diag_hayabusa_gmm_G)},
 	{mdss_diag_hayabusa_gmm_B,  ARRAY_SIZE(mdss_diag_hayabusa_gmm_B)},
 	{mdss_diag_hayabusa_advgmm, ARRAY_SIZE(mdss_diag_hayabusa_advgmm)},
 };
-#endif /* MDSS_DIAG_PANEL_GMM_VOLTAGE */
 
 #endif /* MDSS_DIAG_HAYABUSA_H */

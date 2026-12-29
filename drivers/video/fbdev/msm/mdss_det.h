@@ -21,8 +21,6 @@
 
 extern int mdss_det_init(struct msm_fb_data_type *mfd);
 extern int mdss_det_disponchk(struct mdss_dsi_ctrl_pdata *ctrl);
-extern int mdss_det_post_panel_on(struct mdss_panel_data *pdata);
 extern int mdss_dsi_pre_panel_off(struct mdss_panel_data *pdata);
-extern bool mdss_det_is_retry_over(void);
 
 #endif /* MDSS_DET_H */

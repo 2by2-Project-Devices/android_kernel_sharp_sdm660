@@ -13,8 +13,8 @@
  *
  */
 
-#ifndef MSM_SMEM_H
-#define MSM_SMEM_H
+#ifndef MSM_MDSS_CONTEXT_H
+#define MSM_MDSS_CONTEXT_H
 
 /* ------------------------------------------------------------------------- */
 /* INCLUDE FILES                                                             */
@@ -26,11 +26,7 @@
 /* Flicker status and min/max */
 #define IS_FLICKER_ADJUSTED(param)    (((param & 0xF000) == 0x9000) ? 1 : 0)
 #define VCOM_MIN	(0x0000)
-#ifdef CONFIG_ARCH_SDM660
 #define VCOM_MAX	(0x0190)
-#else /* CONFIG_ARCH_SDM660 */
-#define VCOM_MAX	(0x01C7)
-#endif /* CONFIG_ARCH_SDM660 */
 
 #define DEFAULT_VCOM    (0x42)
 
@@ -173,7 +169,7 @@ struct mdss_rosetta_vcom {
 	char vcomoff_l;
 	char vcomoff_h;
 };
-#endif /* MSM_SMEM_H */
+#endif /* MSM_MDSS_CONTEXT_H */
 /* ------------------------------------------------------------------------- */
 /* END OF FILE                                                               */
 /* ------------------------------------------------------------------------- */

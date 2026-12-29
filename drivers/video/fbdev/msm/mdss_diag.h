@@ -16,30 +16,8 @@
 #ifndef MDSS_DIAG_H
 #define MDSS_DIAG_H
 
-#include "mdss_fb.h"
 #include "mdss_panel.h"
-#include <linux/msm_mdp.h>
 
-extern int mdss_diag_mipi_check(struct msm_fb_data_type *mfd,
-			struct mdp_mipi_check_param * mipi_check_param,
-			struct mdss_panel_data *pdata);
-extern int mdss_diag_mipi_clkchg(struct msm_fb_data_type *mfd,
-		struct mdp_mipi_clkchg_param *mipi_clkchg_param);
-extern int mdss_diag_set_adjusted(struct mdss_panel_data *pdata);
-extern void mdss_lock_blank(void);
-extern void mdss_unlock_blank(void);
-extern void mdss_lock_displaythread(void);
-extern void mdss_unlock_displaythread(void);
-extern void mdss_lock_chkstatus(void);
-extern void mdss_unlock_chkstatus(void);
-extern int mdss_diag_panel_set_gmm(struct mdss_panel_data *pdata,
-			struct mdp_gmm_volt_info *gmm_volt_info);
-extern int mdss_diag_panel_get_gmm(struct mdss_panel_data *pdata,
-			struct mdp_gmm_volt_info *gmm_volt_info);
-extern int mdss_diag_get_flicker_param(struct mdss_panel_data *pdata,
-			struct mdp_flicker_param *flicker_param);
-extern int mdss_diag_set_flicker_param(struct mdss_panel_data *pdata,
-			struct mdp_flicker_param flicker_param);
-extern int mdss_diag_parse_osc(struct device_node *np);
-extern int mdss_diag_init(struct msm_fb_data_type *mfd);
+int mdss_diag_panel_trim(struct mdss_panel_data *pdata);
+int mdss_diag_set_adjusted(struct mdss_panel_data *pdata);
 #endif /* MDSS_DIAG_H */
