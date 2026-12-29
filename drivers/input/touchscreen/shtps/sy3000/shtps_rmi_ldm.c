@@ -2345,7 +2345,7 @@ int shtpsif_get_arguments(
 	isParam = 0;
 
 	for(i = 0; i < PAGE_SIZE; i++){
-		if( (argStr[i] == '\0') ){
+		if(argStr[i] == '\0'){
 			if(isParam == 1){
 				argListNum++;
 			}

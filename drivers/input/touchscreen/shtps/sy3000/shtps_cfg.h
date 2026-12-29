@@ -18,15 +18,8 @@
 
 #include <linux/input/shtps_dev.h>
 /* --------------------------------------------------------------------------- */
-#if defined(CONFIG_SHTPS_SY3000_PRJ_001380)
-	#include "prj-001380/shtps_cfg_prj-001380.h"
-
-#elif defined(CONFIG_SHTPS_SY3000_PRJ_001719)
+#if defined(CONFIG_SHTPS_SY3000_PRJ_001719)
 	#include "prj-001719/shtps_cfg_prj-001719.h"
-	
-#else
-	#include "prj-001380/shtps_cfg_prj-001380.h"
-
 #endif
 
 /* --------------------------------------------------------------------------- */

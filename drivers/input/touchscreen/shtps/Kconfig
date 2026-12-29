@@ -2,16 +2,14 @@
 # Sharp Touchscreen configuration
 #
 
-menu "SHTPS driver"
-
-comment "SHARP Touchscreen device drivers"
-
 config TOUCHSCREEN_SHTPS
-	bool "SHARP Touchscreens"
-	default n
+	bool "Sharp touchscreens"
+	depends on SPI_MASTER && OF
+	select SPI_DEASSERT_WAIT_SH
+	select SPI_DMA_ALIGNMENT_CHECK_SH
+	help
+	  Say Y here if you want to enable the touchscreen of a Sharp device.
 
 if TOUCHSCREEN_SHTPS
-	source "drivers/input/touchscreen/shtps/sy3000/Kconfig"
+source "drivers/input/touchscreen/shtps/sy3000/Kconfig"
 endif # TOUCHSCREEN_SHTPS
-
-endmenu

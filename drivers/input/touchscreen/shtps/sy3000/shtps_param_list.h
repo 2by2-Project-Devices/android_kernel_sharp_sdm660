@@ -15,15 +15,8 @@
 #ifndef __SHTPS_PARAM_LIST_H__
 #define __SHTPS_PARAM_LIST_H__
 /* --------------------------------------------------------------------------- */
-#if defined(CONFIG_SHTPS_SY3000_PRJ_001380)
-	#include "prj-001380/shtps_param_prj-001380.h"
-
-#elif defined(CONFIG_SHTPS_SY3000_PRJ_001719)
+#if defined(CONFIG_SHTPS_SY3000_PRJ_001719)
 	#include "prj-001719/shtps_param_prj-001719.h"
-
-#else
-	#include "prj-001380/shtps_param_prj-001380.h"
-
 #endif
 
 /* --------------------------------------------------------------------------- */

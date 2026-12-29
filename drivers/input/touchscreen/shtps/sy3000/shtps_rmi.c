@@ -1714,7 +1714,7 @@ void shtps_set_lpmode(struct shtps_rmi_spi *ts, int type, int req, int on)
 			shtps_set_doze_mode(ts, 1);
 		}
 		#if defined(SHTPS_CTRL_FW_REPORT_RATE)
-			if((req == SHTPS_LPMODE_REQ_ECO)
+			if(req == SHTPS_LPMODE_REQ_ECO
 				#if defined(SHTPS_DEF_CTRL_FW_REPORT_RATE_LINKED_LCD_BRIGHT_ENABLE)
 					|| (req == SHTPS_LPMODE_REQ_LCD_BRIGHT)
 				#endif /* SHTPS_DEF_CTRL_FW_REPORT_RATE_LINKED_LCD_BRIGHT_ENABLE */
@@ -3078,10 +3078,10 @@ static void shtps_notify_double_tap_event(struct shtps_rmi_spi *ts)
 {
 	SHTPS_LOG_FUNC_CALL();
 
-	input_report_key(ts->input_key, KEY_DOUBLETAP, 1);
+	input_report_key(ts->input_key, KEY_WAKEUP, 1);
 	input_sync(ts->input_key);
 
-	input_report_key(ts->input_key, KEY_DOUBLETAP, 0);
+	input_report_key(ts->input_key, KEY_WAKEUP, 0);
 	input_sync(ts->input_key);
 }
 #endif /* SHTPS_LPWG_MODE_ENABLE */
@@ -5082,7 +5082,7 @@ static int shtps_init_inputdev_key(struct shtps_rmi_spi *ts, struct device *ctrl
 		#if defined(SHTPS_LPWG_SWEEP_ON_ENABLE)
 			__set_bit(KEY_SWEEPON, ts->input_key->keybit);
 		#endif /* SHTPS_LPWG_SWEEP_ON_ENABLE */
-		__set_bit(KEY_DOUBLETAP, ts->input_key->keybit);
+		__set_bit(KEY_WAKEUP, ts->input_key->keybit);
 	#endif /*  SHTPS_LPWG_MODE_ENABLE */
 	
 	__clear_bit(KEY_RESERVED, ts->input_key->keybit);

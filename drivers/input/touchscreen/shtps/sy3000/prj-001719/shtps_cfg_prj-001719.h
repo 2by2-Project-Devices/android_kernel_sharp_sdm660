@@ -55,7 +55,12 @@
 	#define	SHTPS_FMODE_GESTURE_ENABLE
 	#define SHTPS_TPIN_CHECK_ENABLE
 #else
-	#define	SHTPS_BOOT_FWUPDATE_ENABLE
+	/*
+	 * The panel gets flashed whenever its firmware version differs from
+	 * the built-in one, i.e. it even replaces newer versions. Leave the
+	 * firmware alone, it can still be updated through the ioctl.
+	 */
+	#undef	SHTPS_BOOT_FWUPDATE_ENABLE
 	#undef	SHTPS_BOOT_FWUPDATE_FORCE_UPDATE
 	#undef	SHTPS_FMODE_GESTURE_ENABLE
 	#undef	SHTPS_TPIN_CHECK_ENABLE
