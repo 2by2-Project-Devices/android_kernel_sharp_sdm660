@@ -40,7 +40,6 @@
 
 struct cxd224x_platform_data {
 	unsigned int irq_gpio;
-	unsigned int en_gpio;
 	unsigned int wake_gpio;
 	unsigned int rst_gpio;
 	struct pinctrl		*pinctrl;

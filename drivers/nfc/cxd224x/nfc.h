@@ -21,11 +21,6 @@
 #define DEBUG_NFC_DRV
 #endif
 
-/* SWITCH_DEBUG_PIN */
-#if 0
-#define DEBUG_NFC_DRV_PIN
-#endif
-
 #ifdef DEBUG_NFC_DRV
 #define NFC_DRV_DBG_LOG(fmt, args...) printk(KERN_INFO "[NFC][%s]" fmt "\n", __func__, ## args)
 #else
@@ -49,11 +44,5 @@
 #define	DBGLOG_DETAIL(fmt, args...)
 #endif
 #define DBGLOG_ERR(fmt, args...) printk(KERN_ERR  "[NFC][%s]ERR " fmt, __func__, ## args)
-
-#define CONFIG_CXD224X_NFC_RST
-
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
-void cxd224x_dev_reset(void);
-#endif
 
 #endif /* NFC_H */

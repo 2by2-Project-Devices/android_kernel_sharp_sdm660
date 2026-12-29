@@ -1,7 +1,1 @@
-#
-# Makefile for nfc devices
-#
-
-obj-$(CONFIG_CXD224X_NFC)		+= cxd224x-i2c.o
-obj-$(CONFIG_CXD224X_NFC)		+= snfc_en.o
-
+obj-$(CONFIG_NFC_CXD224X) += cxd224x-i2c.o

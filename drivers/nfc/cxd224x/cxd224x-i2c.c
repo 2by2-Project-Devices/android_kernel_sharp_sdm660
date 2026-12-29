@@ -72,7 +72,6 @@ struct cxd224x_dev {
 	struct mutex read_mutex;
 	struct i2c_client *client;
 	struct miscdevice cxd224x_device;
-	unsigned int en_gpio;
 	unsigned int irq_gpio;
 	unsigned int wake_gpio;
 	unsigned int rst_gpio;
@@ -89,63 +88,9 @@ struct cxd224x_dev {
 	struct pinctrl		*pinctrl;
 	struct pinctrl_state	*pin_default_int;
 	struct pinctrl_state	*pin_default_wake;
-#ifndef CONFIG_NFC_CXD224X_RST_USE_PMIC
 	struct pinctrl_state	*pin_default_rst;
-#endif
 };
 
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
-static struct cxd224x_dev *cxd224x_dev_data = NULL;
-void cxd224x_dev_reset(void)
-{
-	NFC_DRV_DBG_LOG("START");
-	if(cxd224x_dev_data == NULL){
-		NFC_DRV_DBG_LOG("RET cxd224x_dev_data = null");
-		return;
-	}
-	if(!gpio_is_valid(cxd224x_dev_data->rst_gpio)){
-		NFC_DRV_DBG_LOG("RET rst_gpio = %d",cxd224x_dev_data->rst_gpio);
-		return;
-	}
-	gpio_set_value(cxd224x_dev_data->rst_gpio, CXDNFC_RST_ACTIVE);
-	cxd224x_dev_data->count_irq=0;
-	msleep(RESET_ASSERT_MS);
-	gpio_set_value(cxd224x_dev_data->rst_gpio, ~CXDNFC_RST_ACTIVE & 0x1);
-
-	NFC_DRV_DBG_LOG("END");
-}
-EXPORT_SYMBOL(cxd224x_dev_reset);
-#endif
-
-#ifdef DEBUG_NFC_DRV
-void dumpData(const char *data, int len, const char *log)
-{
-	int i;
-	const char *p = data;
-	char wk_buf[5];
-	char out_buf[80];
-
-	NFC_DRV_DBG_LOG("dump start(len:%d)",len);
-	memset(out_buf, 0x00, sizeof(out_buf));
-	strcat(out_buf,log);
-	for (i = 1; i <= len; i++) {
-		memset(wk_buf, 0x00, sizeof(wk_buf));
-		sprintf(wk_buf,"%02X ",*p++);
-		strcat(out_buf,wk_buf);
-		if ((i % 16 == 0) && (i != len)) {
-			printk(KERN_INFO "%s\n", out_buf);
-			memset(out_buf, 0x00, sizeof(out_buf));
-			strcat(out_buf,log);
-		}
-	}
-	printk(KERN_INFO "%s\n", out_buf);
-	NFC_DRV_DBG_LOG( "dump end");
-
-	return;
-}
-#endif
-
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
 static void cxd224x_workqueue(struct work_struct *work)
 {
 	struct cxd224x_dev *cxd224x_dev = container_of(work, struct cxd224x_dev, qmsg);
@@ -166,7 +111,7 @@ static void cxd224x_workqueue(struct work_struct *work)
 	gpio_set_value(cxd224x_dev->rst_gpio, ~CXDNFC_RST_ACTIVE & 0x1);
 }
 
-static int __init init_wqueue(struct cxd224x_dev *cxd224x_dev)
+static int init_wqueue(struct cxd224x_dev *cxd224x_dev)
 {
 	INIT_WORK(&cxd224x_dev->qmsg, cxd224x_workqueue);
 	cxd224x_dev->wqueue = create_workqueue("cxd224x-i2c_wrokq");
@@ -174,7 +119,6 @@ static int __init init_wqueue(struct cxd224x_dev *cxd224x_dev)
 		return -EBUSY;
 	return 0;
 }
-#endif /* CONFIG_CXD224X_NFC_RST */
 
 static void cxd224x_init_stat(struct cxd224x_dev *cxd224x_dev)
 {
@@ -286,9 +230,6 @@ static ssize_t cxd224x_dev_read(struct file *filp, char __user *buf,
 		total = -EFAULT;
 	}
 
-#ifdef DEBUG_NFC_DRV
-	dumpData(tmp, (int)total, "[NFC][i2c_read  ] ");
-#endif
 	return total;
 }
 
@@ -309,9 +250,6 @@ static ssize_t cxd224x_dev_write(struct file *filp, const char __user *buf,
 		return -EFAULT;
 	}
 
-#ifdef DEBUG_NFC_DRV
-	dumpData(tmp, (int)count, "[NFC][i2c_write ] ");
-#endif
 	mutex_lock(&cxd224x_dev->read_mutex);
 	/* Write data */
 
@@ -384,29 +322,14 @@ static long cxd224x_dev_unlocked_ioctl(struct file *filp,
 					 unsigned int cmd, unsigned long arg)
 {
 	struct cxd224x_dev *cxd224x_dev = filp->private_data;
-#ifdef DEBUG_NFC_DRV_PIN
-	int ret = 0;
-#endif	/* DEBUG_NFC_DRV_PIN */
 
 	switch (cmd) {
 	case CXDNFC_RST_CTL:
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
 		NFC_DRV_DBG_LOG("IOCTL(CXDNFC_RST_CTL)");
 		return (queue_work(cxd224x_dev->wqueue, &cxd224x_dev->qmsg) ? 0 : 1);
-#endif
 		break;
 	case CXDNFC_POWER_CTL:
-#if defined(CONFIG_CXD224X_NFC_VEN) || defined(CONFIG_CXD224X_NFC_VEN_MODULE)
-		if (arg == 0) {
-			gpio_set_value(cxd224x_dev->en_gpio, 1);
-		} else if (arg == 1) {
-			gpio_set_value(cxd224x_dev->en_gpio, 0);
-		} else {
-			/* do nothing */
-		}
-#else
                 return 1; /* not support */
-#endif
 		break;
 	case CXDNFC_WAKE_CTL:
 		if (arg == 0) {
@@ -426,15 +349,6 @@ static long cxd224x_dev_unlocked_ioctl(struct file *filp,
 			/* do nothing */
 		}
 		break;
-#ifdef DEBUG_NFC_DRV_PIN
-	case CXDNFC_GET_PON_CTL:
-		NFC_DRV_DBG_LOG("get pon");
-		ret = gpio_get_value(cxd224x_dev->wake_gpio);
-		if(copy_to_user((unsigned int *)arg, &ret, sizeof(unsigned int)) != 0) {
-			NFC_DRV_ERR_LOG("copy failed to user");
-		}
-		break;
-#endif	/* DEBUG_NFC_DRV_PIN */
 	default:
 		DBGLOG_ERR("%s, unknown cmd (%x, %lx)\n", __func__, cmd, arg);
 		return 0;
@@ -494,12 +408,10 @@ static struct cxd224x_platform_data *cxd224x_get_dts_config(struct device *dev)
 		DBGLOG_ERR("failed to of_get_named_gpio(cxd224x,wake_gpio(%d))\n",pdata->wake_gpio);
 		goto err;
 	}
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
 	pdata->rst_gpio = of_get_named_gpio(node, "cxd224x,rst_gpio", 0);
 	if (!gpio_is_valid(pdata->rst_gpio)) {
 		DBGLOG_ERR("failed to of_get_named_gpio(cxd224x,rst_gpio(%d))\n",pdata->rst_gpio);
 	}
-#endif
 	pdata->pinctrl = devm_pinctrl_get(dev);
 	if (IS_ERR_OR_NULL(pdata->pinctrl)) {
 		ret = -EINVAL;
@@ -521,16 +433,12 @@ static struct cxd224x_platform_data *cxd224x_get_dts_config(struct device *dev)
 		goto err;
 	}
 
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
-#ifndef CONFIG_NFC_CXD224X_RST_USE_PMIC
 	pdata->pin_default_rst = pinctrl_lookup_state(pdata->pinctrl, "cxd224x_default_rst");
 	if (IS_ERR_OR_NULL(pdata->pin_default_rst)) {
 		ret = -EINVAL;
 		DBGLOG_ERR("Failed to look up default state\n");
 		goto err;
 	}
-#endif
-#endif
 	DBGLOG_DETAIL("[%s(),line(%d)] pdata->irq_gpio(%d)\n",__func__, __LINE__, pdata->irq_gpio);
 	DBGLOG_DETAIL("[%s(),line(%d)] pdata->wake_gpio(%d)\n",__func__, __LINE__, pdata->wake_gpio);
 	DBGLOG_DETAIL("[%s(),line(%d)] pdata->rst_gpio(%d)\n",__func__, __LINE__, pdata->rst_gpio);
@@ -550,14 +458,7 @@ static int cxd224x_probe(struct i2c_client *client,
 	struct cxd224x_platform_data *platform_data;
 	struct cxd224x_dev *cxd224x_dev;
 	int irq_gpio_ok  = 0;
-#if defined(CONFIG_CXD224X_NFC_VEN) || defined(CONFIG_CXD224X_NFC_VEN_MODULE)
-	int en_gpio_ok   = 0;
-#endif
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
-#ifndef CONFIG_NFC_CXD224X_RST_USE_PMIC
 	int rst_gpio_ok = 0;
-#endif
-#endif
 	int wake_gpio_ok = 0;
 
 	DBGLOG_DETAIL("[%s(),line(%d)] client->name(%s) client->addr(0x%x)\n",
@@ -599,23 +500,11 @@ static int cxd224x_probe(struct i2c_client *client,
 	}
 	irq_gpio_ok=1;
 
-#if defined(CONFIG_CXD224X_NFC_VEN) || defined(CONFIG_CXD224X_NFC_VEN_MODULE)
-	ret = gpio_request_one(platform_data->en_gpio, GPIOF_OUT_INIT_LOW, "nfc_cen");
-	if (ret) {
-		DBGLOG_ERR("failed gpio_reques(nfc_cen) ret(%d)\n", ret);
-		goto err_exit;
-	}
-	en_gpio_ok=1;
-	gpio_set_value(platform_data->en_gpio, 0);
-#endif
-
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
 	if(gpio_is_valid(platform_data->rst_gpio)){
-#ifndef CONFIG_NFC_CXD224X_RST_USE_PMIC
 		ret = pinctrl_select_state(platform_data->pinctrl, platform_data->pin_default_rst);
 		if (ret) {
 			DBGLOG_ERR("Can't select pinctrl state ret(%d)\n", ret);
-			return -ENODEV;
+			goto err_exit;
 		}
 		ret = gpio_request_one(platform_data->rst_gpio, GPIOF_OUT_INIT_LOW, "nfc_rst");
 		if (ret) {
@@ -623,21 +512,12 @@ static int cxd224x_probe(struct i2c_client *client,
 			goto err_exit;
 		}
 		rst_gpio_ok=1;
-#endif
-#ifdef CONFIG_CXD224X_PROBE_RST
-		DBGLOG_DETAIL("%s, xrst assert\n", __func__);
-		gpio_set_value(platform_data->rst_gpio, CXDNFC_RST_ACTIVE);
-		msleep(RESET_ASSERT_MS);
-		DBGLOG_DETAIL("%s, xrst deassert\n", __func__);
-		gpio_set_value(platform_data->rst_gpio, ~CXDNFC_RST_ACTIVE & 0x1);
-#endif
 	}
-#endif
 
 	ret = pinctrl_select_state(platform_data->pinctrl, platform_data->pin_default_wake);
 	if (ret) {
 		DBGLOG_ERR("probing cxd224x driver flagsCan't select pinctrl state(%d)\n", ret);
-		return ret;
+		goto err_exit;
 	}
 	ret = gpio_request_one(platform_data->wake_gpio, GPIOF_OUT_INIT_LOW, "nfc_wake");
 	if (ret) {
@@ -655,18 +535,13 @@ static int cxd224x_probe(struct i2c_client *client,
 	}
 
 	cxd224x_dev->irq_gpio = platform_data->irq_gpio;
-#if defined(CONFIG_CXD224X_NFC_VEN) || defined(CONFIG_CXD224X_NFC_VEN_MODULE)
-	cxd224x_dev->en_gpio = platform_data->en_gpio;
-#endif
 	cxd224x_dev->wake_gpio = platform_data->wake_gpio;
 	cxd224x_dev->rst_gpio = platform_data->rst_gpio;
 	cxd224x_dev->client = client;
 	cxd224x_dev->pinctrl = platform_data->pinctrl;
 	cxd224x_dev->pin_default_int = platform_data->pin_default_int;
 	cxd224x_dev->pin_default_wake = platform_data->pin_default_wake;
-#ifndef CONFIG_NFC_CXD224X_RST_USE_PMIC
 	cxd224x_dev->pin_default_rst = platform_data->pin_default_rst;
-#endif
 	wake_lock_init(&cxd224x_dev->wakelock, WAKE_LOCK_SUSPEND, CXD224X_WAKE_LOCK_NAME);
 	wake_lock_init(&cxd224x_dev->wakelock_lp, WAKE_LOCK_SUSPEND, CXD224X_WAKE_LOCK_NAME_LP);
 	cxd224x_dev->users =0;
@@ -677,12 +552,11 @@ static int cxd224x_probe(struct i2c_client *client,
 	mutex_init(&cxd224x_dev->lock);
 	spin_lock_init(&cxd224x_dev->irq_enabled_lock);
 
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
-	if (init_wqueue(cxd224x_dev) != 0) {
+	ret = init_wqueue(cxd224x_dev);
+	if (ret) {
 		DBGLOG_ERR("init workqueue failed\n");
-		goto err_exit;
+		goto err_init_wqueue;
 	}
-#endif
 
 	cxd224x_dev->cxd224x_device.minor = MISC_DYNAMIC_MINOR;
 	cxd224x_dev->cxd224x_device.name = "cxd224x-i2c";
@@ -711,32 +585,23 @@ static int cxd224x_probe(struct i2c_client *client,
 	DBGLOG_DETAIL("[%s(),line(%d)]  rst value(%d)\n",__func__, __LINE__, gpio_get_value(platform_data->rst_gpio) );
 	i2c_set_clientdata(client, cxd224x_dev);
 	DBGLOG_DETAIL("%s, probing cxd224x driver exited successfully\n", __func__);
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
-	cxd224x_dev_data = cxd224x_dev;
-#endif
 
 	return 0;
 
 err_request_irq_failed:
 	misc_deregister(&cxd224x_dev->cxd224x_device);
 err_misc_register:
+	destroy_workqueue(cxd224x_dev->wqueue);
+err_init_wqueue:
+	wake_lock_destroy(&cxd224x_dev->wakelock);
+	wake_lock_destroy(&cxd224x_dev->wakelock_lp);
 	mutex_destroy(&cxd224x_dev->read_mutex);
 	kfree(cxd224x_dev);
 err_exit:
 	if(irq_gpio_ok)
 		gpio_free(platform_data->irq_gpio);
-#if defined(CONFIG_CXD224X_NFC_VEN) || defined(CONFIG_CXD224X_NFC_VEN_MODULE)
-	if(en_gpio_ok)
-		gpio_free(platform_data->en_gpio);
-#endif
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
-#ifndef CONFIG_NFC_CXD224X_RST_USE_PMIC
-	if(gpio_is_valid(cxd224x_dev->rst_gpio)){
-		if(rst_gpio_ok)
-			gpio_free(platform_data->rst_gpio);
-	}
-#endif
-#endif
+	if(rst_gpio_ok)
+		gpio_free(platform_data->rst_gpio);
 	if(wake_gpio_ok)
 		gpio_free(platform_data->wake_gpio);
 
@@ -753,15 +618,12 @@ static int cxd224x_remove(struct i2c_client *client)
 	wake_lock_destroy(&cxd224x_dev->wakelock_lp);
 	free_irq(client->irq, cxd224x_dev);
 	misc_deregister(&cxd224x_dev->cxd224x_device);
+	destroy_workqueue(cxd224x_dev->wqueue);
 	mutex_destroy(&cxd224x_dev->read_mutex);
 	gpio_free(cxd224x_dev->irq_gpio);
-#if defined(CONFIG_CXD224X_NFC_VEN) || defined(CONFIG_CXD224X_NFC_VEN_MODULE)
-	gpio_free(cxd224x_dev->en_gpio);
-#endif
+	if (gpio_is_valid(cxd224x_dev->rst_gpio))
+		gpio_free(cxd224x_dev->rst_gpio);
 	gpio_free(cxd224x_dev->wake_gpio);
-#if defined(CONFIG_CXD224X_NFC_RST) || defined(CONFIG_CXD224X_NFC_RST_MODULE)
-	cxd224x_dev_data = NULL;
-#endif
 
 	kfree(cxd224x_dev);
 
@@ -771,36 +633,6 @@ static int cxd224x_remove(struct i2c_client *client)
 }
 
 #ifdef CONFIG_PM_SLEEP
-#if 0
-static int cxd224x_suspend(struct device *dev)
-{
-	struct platform_device *pdev = to_platform_device(dev);
-	struct cxd224x_platform_data *platform_data = pdev->dev.platform_data;
-
-	if (device_may_wakeup(&pdev->dev)) {
-		int irq = gpio_to_irq(platform_data->irq_gpio);
-		enable_irq_wake(irq);
-	}
-	return 0;
-}
-
-static int cxd224x_resume(struct device *dev)
-{
-	struct platform_device *pdev = to_platform_device(dev);
-	struct cxd224x_platform_data *platform_data = pdev->dev.platform_data;
-
-	if (device_may_wakeup(&pdev->dev)) {
-		int irq = gpio_to_irq(platform_data->irq_gpio);
-		disable_irq_wake(irq);
-	}
-	return 0;
-}
-
-static const struct dev_pm_ops cxd224x_pm_ops = {
-	.suspend	= cxd224x_suspend,
-	.resume		= cxd224x_resume,
-};
-#endif
 #endif
 
 static const struct i2c_device_id cxd224x_id[] = {
@@ -821,9 +653,6 @@ static struct i2c_driver cxd224x_driver = {
 		.owner = THIS_MODULE,
 		.name = "cxd224x-i2c",
 #ifdef CONFIG_PM
-#if 0
-		.pm	= &cxd224x_pm_ops,
-#endif
 #endif
 		.of_match_table = cxd224x_match_table,
 	},
