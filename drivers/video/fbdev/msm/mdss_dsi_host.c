@@ -494,6 +494,12 @@ next:
 	/* set DMA FIFO read watermark to 15/16 full */
 	MIPI_OUTP((ctrl_pdata->ctrl_base) + 0x50, 0x30);
 
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	/* mask the PLL unlock error */
+	if (pdata->panel_info.is_split_display)
+		mdss_dsi_set_reg(ctrl_pdata, 0x10c, BIT(28), BIT(28));
+
+#endif
 	wmb(); /* ensure write is finished before progressing */
 }
 

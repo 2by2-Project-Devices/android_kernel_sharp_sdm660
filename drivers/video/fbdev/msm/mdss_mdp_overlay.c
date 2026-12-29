@@ -31,6 +31,13 @@
 #include "mdss_dsi_clk.h"
 #include "mdss_sync.h"
 
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+/* The panel flickers when the refresh rate is lower */
+#define DFPS_MIN_FPS 30
+#define DFPS_HIGH_BL_THRESH 1142
+#define DFPS_HIGH_BL_MIN_FPS 60
+#endif
+
 #define VSYNC_PERIOD 16
 #define BORDERFILL_NDX	0x0BF000BF
 #define CHECK_BOUNDS(offset, size, max_size) \
@@ -3511,6 +3518,12 @@ int mdss_mdp_dfps_update_params(struct msm_fb_data_type *mfd,
 
 	mutex_lock(&mdp5_data->dfps_lock);
 
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	dfps = max_t(u32, dfps, mfd->bl_level_scaled >= DFPS_HIGH_BL_THRESH ?
+				DFPS_HIGH_BL_MIN_FPS : DFPS_MIN_FPS);
+	dfps_data->fps = dfps;
+
+#endif
 	pr_debug("new_fps:%d\n", dfps);
 
 	if (dfps < pdata->panel_info.min_fps) {

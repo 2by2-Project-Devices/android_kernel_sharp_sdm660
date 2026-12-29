@@ -588,6 +588,11 @@ struct mdss_dsi_ctrl_pdata {
 	bool update_phy_timing; /* flag to recalculate PHY timings */
 
 	bool phy_power_off;
+
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	struct clk *ext_clk;
+	bool ext_clk_on;
+#endif
 };
 
 struct dsi_status_data {

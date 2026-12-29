@@ -79,6 +79,9 @@ struct mdss_mdp_video_ctx {
 	struct mdss_intf_recovery intf_mdp_callback;
 	struct mdss_intf_ulp_clamp intf_clamp_handler;
 	struct work_struct early_wakeup_dfps_work;
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	bool dfps_updating;
+#endif
 
 	atomic_t lineptr_ref;
 	spinlock_t lineptr_lock;
@@ -1088,6 +1091,12 @@ static int mdss_mdp_video_intfs_stop(struct mdss_mdp_ctl *ctl,
 static int mdss_mdp_video_stop(struct mdss_mdp_ctl *ctl, int panel_power_state)
 {
 	int intfs_num, ret = 0;
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	struct mdss_mdp_video_ctx *ctx = ctl->intf_ctx[MASTER_CTX];
+
+	if (ctx && ctx->early_wakeup_dfps_work.func)
+		cancel_work_sync(&ctx->early_wakeup_dfps_work);
+#endif
 
 	if (ctl->cdm) {
 		if (!mdss_mdp_cdm_destroy(ctl->cdm))
@@ -1488,6 +1497,9 @@ static int mdss_mdp_video_config_fps(struct mdss_mdp_ctl *ctl, int new_fps)
 	/* add HW recommended delay to handle panel_vsync */
 	udelay(2000);
 	mutex_lock(&ctl->offlock);
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	ctx->dfps_updating = true;
+#endif
 	pdata = ctl->panel_data;
 	if (pdata == NULL) {
 		pr_err("%s: Invalid panel data\n", __func__);
@@ -1640,6 +1652,9 @@ exit_dfps:
 	}
 
 end:
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	ctx->dfps_updating = false;
+#endif
 	MDSS_XLOG(ctl->num, new_fps, XLOG_FUNC_EXIT);
 	mutex_unlock(&ctl->offlock);
 	return rc;
@@ -2494,6 +2509,11 @@ static int mdss_mdp_video_early_wake_up(struct mdss_mdp_ctl *ctl)
 		struct mdss_mdp_video_ctx *ctx;
 
 		ctx = ctl->intf_ctx[MASTER_CTX];
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+		/* don't schedule the work during dfps updating */
+		if (ctx && ctx->dfps_updating)
+			return 0;
+#endif
 		if (ctx)
 			schedule_work(&ctx->early_wakeup_dfps_work);
 	}

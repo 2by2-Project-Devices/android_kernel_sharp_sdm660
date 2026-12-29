@@ -364,6 +364,9 @@ struct msm_fb_data_type {
 	enum dyn_mode_switch_state switch_state;
 	u32 switch_new_mode;
 	bool pending_switch;
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	bool det_initialized;
+#endif
 	struct mutex switch_lock;
 	struct input_handler *input_handler;
 };

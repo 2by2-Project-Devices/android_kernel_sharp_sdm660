@@ -20,6 +20,10 @@
 #include "mdss_dsi.h"
 #include "mdss_dba_utils.h"
 #include "mdss_debug.h"
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+#include "mdss_det.h"
+#include "mdss_diag.h"
+#endif
 #include "mdss_livedisplay.h"
 
 #define DT_CMD_HDR 6
@@ -951,8 +955,15 @@ static int mdss_dsi_panel_on(struct mdss_panel_data *pdata)
 	pr_debug("%s: ndx=%d cmd_cnt=%d\n", __func__,
 				ctrl->ndx, on_cmds->cmd_cnt);
 
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	mdss_diag_panel_trim(pdata);
+#endif
 	if (on_cmds->cmd_cnt)
 		mdss_dsi_panel_cmds_send(ctrl, on_cmds, CMD_REQ_COMMIT);
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	mdss_diag_set_adjusted(pdata);
+	mdss_det_disponchk(ctrl);
+#endif
 
 	if (pinfo->compression_mode == COMPRESSION_DSC)
 		mdss_dsi_panel_dsc_pps_send(ctrl, pinfo);
@@ -1032,6 +1043,9 @@ static int mdss_dsi_panel_off(struct mdss_panel_data *pdata)
 			goto end;
 	}
 
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	mdss_dsi_pre_panel_off(pdata);
+#endif
 	if (ctrl->off_cmds.cmd_cnt)
 		mdss_dsi_panel_cmds_send(ctrl, &ctrl->off_cmds, CMD_REQ_COMMIT);
 
@@ -2841,6 +2855,14 @@ static int mdss_panel_parse_dt(struct device_node *np,
 	rc = of_property_read_u32(np, "qcom,mdss-dsi-bl-max-level", &tmp);
 	pinfo->bl_max = (!rc ? tmp : 255);
 	ctrl_pdata->bklt_max = pinfo->bl_max;
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	pinfo->bl_non_linear = of_property_read_bool(np,
+		"sharp,mdss-dsi-bl-non-linear") &&
+		!of_property_read_u32_array(np,
+			"sharp,mdss-dsi-bl-non-linear-param",
+			(u32 *)pinfo->bl_non_linear_param,
+			ARRAY_SIZE(pinfo->bl_non_linear_param));
+#endif
 
 	rc = of_property_read_u32(np, "qcom,mdss-dsi-interleave-mode", &tmp);
 	pinfo->mipi.interleave_mode = (!rc ? tmp : 0);

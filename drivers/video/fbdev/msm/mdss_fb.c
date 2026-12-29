@@ -45,6 +45,9 @@
 #include "mdss_debug.h"
 #include "mdss_smmu.h"
 #include "mdss_mdp.h"
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+#include "mdss_det.h"
+#endif
 #include "mdss_sync.h"
 
 #include "mdss_livedisplay.h"
@@ -1745,6 +1748,33 @@ static void mdss_fb_scale_bl(struct msm_fb_data_type *mfd, u32 *bl_lvl)
 	(*bl_lvl) = temp;
 }
 
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+static s64 mdss_fb_div_floor(s64 n, s32 d)
+{
+	s32 rem;
+	s64 q = div_s64_rem(n, d, &rem);
+
+	return rem < 0 ? q - 1 : q;
+}
+
+static u32 mdss_fb_bl_non_linear(struct mdss_panel_info *pinfo, u32 bl_lvl)
+{
+	const s32 *param = pinfo->bl_non_linear_param;
+	s64 in = bl_lvl;
+	s64 out;
+
+	if (!pinfo->bl_non_linear || !bl_lvl)
+		return bl_lvl;
+
+	out = mdss_fb_div_floor(param[0] * in * in, 1000000) * in;
+	out += mdss_fb_div_floor(param[1] * in * in, 1000);
+	out += param[2] * in;
+	out = mdss_fb_div_floor(out + param[3], 10000);
+
+	return clamp_t(s64, out, 0, pinfo->bl_max);
+}
+#endif
+
 /* must call this function from within mfd->bl_lock */
 void mdss_fb_set_backlight(struct msm_fb_data_type *mfd, u32 bkl_lvl)
 {
@@ -1767,6 +1797,9 @@ void mdss_fb_set_backlight(struct msm_fb_data_type *mfd, u32 bkl_lvl)
 	pdata = dev_get_platdata(&mfd->pdev->dev);
 
 	if ((pdata) && (pdata->set_backlight)) {
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+		temp = mdss_fb_bl_non_linear(mfd->panel_info, temp);
+#endif
 		if (mfd->mdp.ad_calc_bl)
 			(*mfd->mdp.ad_calc_bl)(mfd, temp, &temp,
 							&ad_bl_notify_needed);
@@ -1813,6 +1846,9 @@ void mdss_fb_update_backlight(struct msm_fb_data_type *mfd)
 		if ((pdata) && (pdata->set_backlight)) {
 			mfd->bl_level = mfd->unset_bl_level;
 			temp = mfd->bl_level;
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+			temp = mdss_fb_bl_non_linear(mfd->panel_info, temp);
+#endif
 			if (mfd->mdp.ad_calc_bl)
 				(*mfd->mdp.ad_calc_bl)(mfd, temp, &temp,
 								&bl_notify);
@@ -1821,7 +1857,11 @@ void mdss_fb_update_backlight(struct msm_fb_data_type *mfd)
 					NOTIFY_TYPE_BL_AD_ATTEN_UPDATE);
 			mdss_fb_bl_update_notify(mfd, NOTIFY_TYPE_BL_UPDATE);
 			pdata->set_backlight(pdata, temp);
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+			mfd->bl_level_scaled = temp;
+#else
 			mfd->bl_level_scaled = mfd->unset_bl_level;
+#endif
 			mfd->allow_bl_update = true;
 		}
 	}
@@ -3789,6 +3829,15 @@ skip_commit:
 	if (!ret)
 		mdss_fb_update_backlight(mfd);
 
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	/* It checks the panel state on boot, so it is only once */
+	if (mfd->index == 0 && !mfd->det_initialized &&
+	    mdss_fb_is_power_on(mfd)) {
+		mdss_det_init(mfd);
+		mfd->det_initialized = true;
+	}
+
+#endif
 	if (IS_ERR_VALUE((unsigned long) ret) || !sync_pt_data->flushed) {
 		mdss_fb_release_kickoff(mfd);
 		mdss_fb_signal_timeline(sync_pt_data);

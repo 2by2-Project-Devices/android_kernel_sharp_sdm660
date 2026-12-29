@@ -68,6 +68,11 @@
 #define DSIPHY_LANE_TIMING_CTRL_BASE		0x0018
 
 #define DSIPHY_LANE_TEST_STR			0x0014
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+#define DSIPHY_LANE_TEST_STR_VAL		0x55
+#else
+#define DSIPHY_LANE_TEST_STR_VAL		0x88
+#endif
 
 #define DSIPHY_LANE_STRENGTH_CTRL_1		0x003c
 #define DSIPHY_LANE_VREG_CNTRL			0x0064
@@ -1193,7 +1198,7 @@ static void mdss_dsi_8996_phy_config(struct mdss_dsi_ctrl_pdata *ctrl)
 		}
 
 		/* test str */
-		MIPI_OUTP(base + DSIPHY_LANE_TEST_STR, 0x88);	/* fixed */
+		MIPI_OUTP(base + DSIPHY_LANE_TEST_STR, DSIPHY_LANE_TEST_STR_VAL);	/* fixed */
 
 		/* phy timing, 8 * MDSS_DSI_NUM_DATA_LANES */
 		cnt = DSIPHY_LANE_TIMING_CTRL_NUM;
@@ -1237,9 +1242,10 @@ static void mdss_dsi_8996_phy_config(struct mdss_dsi_ctrl_pdata *ctrl)
 	}
 
 	/* test str */
-	MIPI_OUTP(base + DSIPHY_LANE_TEST_STR, 0x88);	/* fixed */
+	MIPI_OUTP(base + DSIPHY_LANE_TEST_STR, DSIPHY_LANE_TEST_STR_VAL);	/* fixed */
 	if (panel_info->split_link_enabled)
-		MIPI_OUTP(base + CLKLANE_SIZE_8996 + off, 0x88);
+		MIPI_OUTP(base + CLKLANE_SIZE_8996 + off,
+				DSIPHY_LANE_TEST_STR_VAL);
 
 	cnt = DSIPHY_LANE_TIMING_CTRL_NUM;
 	off = DSIPHY_LANE_TIMING_CTRL_BASE;
@@ -1835,6 +1841,7 @@ u64 mdss_dsi_calc_bitclk(struct mdss_panel_info *panel_info, int frame_rate)
 		struct mdss_dsi_ctrl_pdata, panel_data);
 	u64 h_period, v_period, clk_rate = 0;
 	u8 lanes = 0, bpp;
+	bool refresh = false;
 
 	lanes = mdss_dsi_get_lane_cnt(panel_info);
 
@@ -1845,8 +1852,12 @@ u64 mdss_dsi_calc_bitclk(struct mdss_panel_info *panel_info, int frame_rate)
 		h_period *= panel_info->mipi.num_of_sublinks;
 	v_period = mdss_panel_get_vtotal(panel_info);
 
-	if (ctrl_pdata->refresh_clk_rate || is_diff_frame_rate(panel_info,
-		frame_rate) || (!panel_info->clk_rate)) {
+	if (!IS_ENABLED(CONFIG_FB_MSM_MDSS_SHARP) &&
+	    (ctrl_pdata->refresh_clk_rate || is_diff_frame_rate(panel_info,
+		frame_rate)))
+		refresh = true;
+
+	if (refresh || !panel_info->clk_rate) {
 		clk_rate = h_period * v_period * frame_rate * bpp * 8;
 		do_div(clk_rate, lanes);
 	} else if (panel_info->clk_rate) {

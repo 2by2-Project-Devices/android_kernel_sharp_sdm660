@@ -792,6 +792,11 @@ struct mdss_panel_info {
 	u32 brightness_max;
 	u32 bl_max;
 	u32 bl_min;
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	bool bl_non_linear;
+	/* coefficients of the cubic function */
+	s32 bl_non_linear_param[4];
+#endif
 	u32 fb_num;
 	u64 clk_rate;
 	u32 clk_min;

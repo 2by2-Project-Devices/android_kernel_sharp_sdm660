@@ -351,6 +351,32 @@ static int mdss_dsi_regulator_init(struct platform_device *pdev,
 	return rc;
 }
 
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+static void mdss_dsi_ext_clk_ctrl(struct mdss_dsi_ctrl_pdata *ctrl_pdata,
+				  bool enable)
+{
+	int rc;
+
+	/* Only the left ctrl has the clock */
+	if (!ctrl_pdata->ext_clk || ctrl_pdata->ext_clk_on == enable)
+		return;
+
+	if (enable) {
+		rc = clk_prepare_enable(ctrl_pdata->ext_clk);
+		if (rc) {
+			pr_err("%s: failed to enable ext_clk. rc=%d\n",
+				__func__, rc);
+			return;
+		}
+	} else {
+		clk_disable_unprepare(ctrl_pdata->ext_clk);
+	}
+	ctrl_pdata->ext_clk_on = enable;
+
+	usleep_range(1000, 1100);
+}
+#endif
+
 static int mdss_dsi_panel_power_off(struct mdss_panel_data *pdata)
 {
 	int ret = 0;
@@ -365,6 +391,9 @@ static int mdss_dsi_panel_power_off(struct mdss_panel_data *pdata)
 	ctrl_pdata = container_of(pdata, struct mdss_dsi_ctrl_pdata,
 				panel_data);
 
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	mdss_dsi_ext_clk_ctrl(ctrl_pdata, false);
+#endif
 	ret = mdss_dsi_panel_reset(pdata, 0);
 	if (ret) {
 		pr_warn("%s: Panel reset failed. rc=%d\n", __func__, ret);
@@ -422,6 +451,9 @@ static int mdss_dsi_panel_power_on(struct mdss_panel_data *pdata)
 		if (ret)
 			pr_err("%s: Panel reset failed. rc=%d\n",
 					__func__, ret);
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+		mdss_dsi_ext_clk_ctrl(ctrl_pdata, true);
+#endif
 	}
 
 	return ret;
@@ -1539,6 +1571,9 @@ int mdss_dsi_on(struct mdss_panel_data *pdata)
 		if (mdss_dsi_pinctrl_set_state(ctrl_pdata, true))
 			pr_debug("reset enable: pinctrl not enabled\n");
 		mdss_dsi_panel_reset(pdata, 1);
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+		mdss_dsi_ext_clk_ctrl(ctrl_pdata, true);
+#endif
 	}
 
 	if (mipi->init_delay)
@@ -3636,6 +3671,15 @@ static int mdss_dsi_ctrl_probe(struct platform_device *pdev)
 		return rc;
 	}
 
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	if (ctrl_pdata->ndx == DSI_CTRL_0) {
+		ctrl_pdata->ext_clk = devm_clk_get(&pdev->dev, "ext_clk");
+		if (IS_ERR(ctrl_pdata->ext_clk)) {
+			ctrl_pdata->ext_clk = NULL;
+			pr_err("%s: ext_clk not specified\n", __func__);
+		}
+	}
+#endif
 	rc = mdss_dsi_cont_splash_config(pinfo, ctrl_pdata);
 	if (rc) {
 		pr_err("%s: Failed to set dsi splash config\n", __func__);
@@ -4606,6 +4650,21 @@ int dsi_panel_device_register(struct platform_device *ctrl_pdev,
 			__func__, __mdss_dsi_pm_name(DSI_PANEL_PM), rc);
 		return rc;
 	}
+
+#ifdef CONFIG_FB_MSM_MDSS_SHARP
+	/* Both of the ctrls have the supplies. Wait only once when off */
+	if (mdss_dsi_is_ctrl_clk_master(ctrl_pdata)) {
+		int i;
+
+		for (i = 0; i < ctrl_pdata->panel_power_data.num_vreg; i++) {
+			struct dss_vreg *vreg =
+				&ctrl_pdata->panel_power_data.vreg_config[i];
+
+			vreg->pre_off_sleep = 0;
+			vreg->post_off_sleep = 0;
+		}
+	}
+#endif
 
 	rc = msm_dss_config_vreg(&ctrl_pdev->dev,
 		ctrl_pdata->panel_power_data.vreg_config,
