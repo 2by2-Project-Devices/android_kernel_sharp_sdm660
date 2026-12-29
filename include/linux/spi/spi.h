@@ -812,6 +812,9 @@ struct spi_transfer {
 #define	SPI_NBITS_QUAD		0x04 /* 4bits transfer */
 	u8		bits_per_word;
 	u16		delay_usecs;
+#if defined(CONFIG_SPI_DEASSERT_WAIT_SH)
+	u16		deassert_wait;	/* idle time between words, in us */
+#endif
 	u32		speed_hz;
 
 	struct list_head transfer_list;

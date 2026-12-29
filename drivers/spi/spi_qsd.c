@@ -1225,8 +1225,15 @@ msm_spi_use_dma(struct msm_spi *dd, struct spi_transfer *tr, u8 bpw)
 		 !dd->read_len && !dd->write_len)
 		return false;
 
-	if (dd->qup_ver == SPI_QUP_VERSION_NONE) {
+	if (dd->qup_ver == SPI_QUP_VERSION_NONE ||
+	    IS_ENABLED(CONFIG_SPI_DMA_ALIGNMENT_CHECK_SH)) {
 		u32 cache_line = dma_get_cache_alignment();
+
+		/* Neither vmalloc'ed buffers nor stacks can be mapped for DMA */
+		if (IS_ENABLED(CONFIG_SPI_DMA_ALIGNMENT_CHECK_SH) &&
+		    ((tr->tx_buf && !virt_addr_valid(tr->tx_buf)) ||
+		     (tr->rx_buf && !virt_addr_valid(tr->rx_buf))))
+			return false;
 
 		if (tr->tx_buf) {
 			if (!IS_ALIGNED((size_t)tr->tx_buf, cache_line))
@@ -1366,6 +1373,24 @@ static void get_transfer_length(struct msm_spi *dd)
 	dd->cur_msg_len = xfer->len;
 }
 
+#if defined(CONFIG_SPI_DEASSERT_WAIT_SH)
+#define SPI_DEASSERT_WAIT_CLK_MAX 63
+
+/* Insert idle clocks between the words of the current transfer */
+static void msm_spi_set_deassert_wait(struct msm_spi *dd)
+{
+	u32 wait_clk = dd->cur_transfer->deassert_wait *
+		       (dd->clock_speed / 1000) / 1000;
+
+	if (wait_clk > 0)
+		wait_clk = min_t(u32, wait_clk - 1, SPI_DEASSERT_WAIT_CLK_MAX);
+
+	writel_relaxed(wait_clk, dd->base + SPI_DEASSERT_WAIT);
+}
+#else
+static inline void msm_spi_set_deassert_wait(struct msm_spi *dd) { }
+#endif
+
 static int msm_spi_process_transfer(struct msm_spi *dd)
 {
 	u8  bpw;
@@ -1438,6 +1463,7 @@ static int msm_spi_process_transfer(struct msm_spi *dd)
 	msm_spi_set_qup_io_modes(dd);
 	msm_spi_set_spi_config(dd, bpw);
 	msm_spi_set_qup_config(dd, bpw);
+	msm_spi_set_deassert_wait(dd);
 	spi_ioc = msm_spi_set_spi_io_control(dd);
 	msm_spi_set_qup_op_mask(dd);
 

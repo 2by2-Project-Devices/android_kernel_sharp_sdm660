@@ -539,6 +539,21 @@ config SPI_QUP
 	  This driver can also be built as a module.  If so, the module
 	  will be called spi_qup.
 
+config SPI_DEASSERT_WAIT_SH
+	bool "Idle time between the words of SPI_QUP transfers"
+	depends on SPI_QUP
+	help
+	  Lets the client drivers request some idle time between the words of
+	  a transfer, which the touch panel of Sharp devices needs.
+
+config SPI_DMA_ALIGNMENT_CHECK_SH
+	bool "Only use DMA for cache line aligned SPI_QUP transfers"
+	depends on SPI_QUP
+	help
+	  Fall back to the FIFO for the buffers that are not suitable for DMA.
+	  The client drivers of Sharp devices rely on it, as they transfer
+	  from and to the middle of their data structures.
+
 config SPI_QCOM_GENI
         tristate "Qualcomm Technologies Inc.'s GENI based SPI controller"
         depends on ARCH_QCOM
