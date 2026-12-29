@@ -19,138 +19,116 @@
 	};
 };
 
-&soc {
-	/*****************************************/
-	/*  BLSP1                                */
-	/*****************************************/
-	/*---------------------*/
-	/* BLSP#1(BLSP1_QUP1)   */
-	/*---------------------*/
-	spi@c175000 {
+/* BLSP#1(BLSP1_QUP1) */
+&spi_1 {
+	status = "ok";
+	shdtv_spi@0 {
 		status = "ok";
-		shdtv_spi@0 {
-			status = "ok";
-			compatible = "sharp,shdtv_spi";
-			reg = <0>;
-			spi-max-frequency = <20000000>;
+		compatible = "sharp,shdtv_spi";
+		reg = <0>;
+		spi-max-frequency = <20000000>;
 /*			spi-cpol; */
 /*			spi-cpha; */
-		};
 	};
+};
 
-	/*---------------------*/
-	/* BLSP#2(BLSP1_QUP2)  */
-	/*---------------------*/
-	i2c@c176000 {
+/* BLSP#2(BLSP1_QUP2) */
+&i2c_2 {
+	status = "ok";
+	blsp_i2c_ga2ap030@39 {
+		compatible = "sharp,gp2ap030";
 		status = "ok";
-		blsp_i2c_ga2ap030@39 {
-			compatible = "sharp,gp2ap030";
-			status = "ok";
-			reg = <0x39>;
-			qcom,prox-int-gpio  = <&tlmm 71 0x00>;
-			interrupt-parent  = <&tlmm>;
-			interrupts = <71 0>;
-			pinctrl-names = "prox_int_active","prox_int_suspend";
-			pinctrl-0 = <&prox_int_active>;
-			pinctrl-1 = <&prox_int_suspend>;
-		};
+		reg = <0x39>;
+		qcom,prox-int-gpio  = <&tlmm 71 0x00>;
+		interrupt-parent  = <&tlmm>;
+		interrupts = <71 0>;
+		pinctrl-names = "prox_int_active","prox_int_suspend";
+		pinctrl-0 = <&prox_int_active>;
+		pinctrl-1 = <&prox_int_suspend>;
 	};
-	/*---------------------*/
-	/* BLSP#3(TZ access)   */
-	/*---------------------*/
+};
 
-	/*---------------------*/
-	/* BLSP#4(BLSP1_QUP4)  */
-	/*---------------------*/
-	spi@c178000 {
+/* BLSP#4(BLSP1_QUP4) */
+&spi_4 {
+	status = "ok";
+	shtps_rmi@0 {
 		status = "ok";
-		shtps_rmi@0 {
-			status = "ok";
-			compatible = "sharp,shtps_rmi";
-			reg = <0>;
-			spi-max-frequency = <400000>;
-			interrupt-parent = <&tlmm>;
-			interrupts = <67 0>;
-			spi-cpol;
-			spi-cpha;
-			/* user defined property */
-			shtps_rmi,rst_pin = <&tlmm 66 0>;
-			shtps_rmi,vddh-supply = <&pm660l_l3>;
-			shtps_rmi,vbus-supply = <&pm660_l17>;
-			shtps_rmi,test_mode_gpio = <&tlmm 74 0>;
-			shtps_rmi,tp_spi_mosi = <&tlmm 12 0>;
-			shtps_rmi,tp_spi_miso = <&tlmm 13 0>;
-			shtps_rmi,tp_spi_cs_n = <&tlmm 14 0>;
-			shtps_rmi,tp_spi_clk = <&tlmm 15 0>;
-			pinctrl-names = "test_mode_pull_up", "test_mode_pull_down",
-							"esd_spi","esd_gpio";
-			pinctrl-0 = <&shtps_test_mode_pull_up>;
-			pinctrl-1 = <&shtps_test_mode_pull_down>;
-			pinctrl-2 = <&shtps_esd_spi &shtps_esd_miso_spi>;
-			pinctrl-3 = <&shtps_esd_gpio &shtps_esd_miso_gpio>;
-		};
+		compatible = "sharp,shtps_rmi";
+		reg = <0>;
+		spi-max-frequency = <400000>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <67 0>;
+		spi-cpol;
+		spi-cpha;
+		/* user defined property */
+		shtps_rmi,rst_pin = <&tlmm 66 0>;
+		shtps_rmi,vddh-supply = <&pm660l_l3>;
+		shtps_rmi,vbus-supply = <&pm660_l17>;
+		shtps_rmi,test_mode_gpio = <&tlmm 74 0>;
+		shtps_rmi,tp_spi_mosi = <&tlmm 12 0>;
+		shtps_rmi,tp_spi_miso = <&tlmm 13 0>;
+		shtps_rmi,tp_spi_cs_n = <&tlmm 14 0>;
+		shtps_rmi,tp_spi_clk = <&tlmm 15 0>;
+		pinctrl-names = "test_mode_pull_up", "test_mode_pull_down",
+						"esd_spi","esd_gpio";
+		pinctrl-0 = <&shtps_test_mode_pull_up>;
+		pinctrl-1 = <&shtps_test_mode_pull_down>;
+		pinctrl-2 = <&shtps_esd_spi &shtps_esd_miso_spi>;
+		pinctrl-3 = <&shtps_esd_gpio &shtps_esd_miso_gpio>;
 	};
-	/*---------------------*/
-	/* BLSP#5(qcom assign) */
-	/*---------------------*/
+};
 
-	/*---------------------*/
-	/* BLSP#6(BLSP2_QUP2)  */
-	/*---------------------*/
-	i2c@c1b6000 {
+/* BLSP#6(BLSP2_QUP2) */
+&i2c_6 {
+	status = "ok";
+	cxd224x-i2c@28 {
 		status = "ok";
-		cxd224x-i2c@28 {
-			status = "ok";
-			compatible = "cxd224x-i2c";
-			reg = <0x28>;
-			interrupt-parent = <&tlmm>;
-			interrupts = <49 0>;
-			cxd224x,irq_gpio  = <&tlmm 49 0x00>;
-			cxd224x,wake_gpio = <&tlmm 50 0x00>;
-			cxd224x,rst_gpio  = <&tlmm 51 0x00>;
-			pinctrl-names = "cxd224x_default_int","cxd224x_default_wake","cxd224x_default_rst";
-			pinctrl-0 = <&nfc_nint_active>;
-			pinctrl-1 = <&nfc_pon_active>;
-			pinctrl-2 = <&nfc_rst_active>;
-		};
+		compatible = "cxd224x-i2c";
+		reg = <0x28>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <49 0>;
+		cxd224x,irq_gpio  = <&tlmm 49 0x00>;
+		cxd224x,wake_gpio = <&tlmm 50 0x00>;
+		cxd224x,rst_gpio  = <&tlmm 51 0x00>;
+		pinctrl-names = "cxd224x_default_int","cxd224x_default_wake","cxd224x_default_rst";
+		pinctrl-0 = <&nfc_nint_active>;
+		pinctrl-1 = <&nfc_pon_active>;
+		pinctrl-2 = <&nfc_rst_active>;
 	};
-	/*---------------------*/
-	/* BLSP#7(NOT USE)     */
-	/*---------------------*/
+};
 
-	/*---------------------*/
-	/* BLSP#8(BLSP2_QUP4)  */
-	/*---------------------*/
-	spi@c1b8000 {
+/* BLSP#8(BLSP2_QUP4) */
+&spi_8 {
+	status = "ok";
+	sensorhub@0 {
 		status = "ok";
-		sensorhub@0 {
-			status = "ok";
-			compatible = "sharp,sensorhub";
-			reg = <0>;
-			spi-max-frequency = <2000000>;
-			spi-cpol;
-			spi-cpha;
-			qcom,shub-gpio-reset = <&tlmm 73 0>;
-			qcom,shub-gpio-brmp = <&tlmm 44 0>;
-			qcom,shub-gpio-int0 = <&tlmm 69 0>;
-			pinctrl-names = "shub_reset_active","shub_reset_suspend",
-							"shub_int0_active","shub_int0_suspend",
-							"shub_int0_pullup","shub_int0_pulldown",
-							"shub_brmp_active","shub_brmp_suspend";
-			pinctrl-0 = <&shub_reset_active>;
-			pinctrl-1 = <&shub_reset_suspend>;
-			pinctrl-2 = <&shub_int0_active>;
-			pinctrl-3 = <&shub_int0_suspend>;
-			pinctrl-4 = <&shub_int0_pullup>;
-			pinctrl-5 = <&shub_int0_pulldown>;
-			pinctrl-6 = <&shub_brmp_active>;
-			pinctrl-7 = <&shub_brmp_suspend>;
-			shub,shub_acc_axis_val = <0>;
-			shub,shub_gyro_axis_val = <0>;
-			shub,shub_mag_axis_val = <0>;
-		};
+		compatible = "sharp,sensorhub";
+		reg = <0>;
+		spi-max-frequency = <2000000>;
+		spi-cpol;
+		spi-cpha;
+		qcom,shub-gpio-reset = <&tlmm 73 0>;
+		qcom,shub-gpio-brmp = <&tlmm 44 0>;
+		qcom,shub-gpio-int0 = <&tlmm 69 0>;
+		pinctrl-names = "shub_reset_active","shub_reset_suspend",
+						"shub_int0_active","shub_int0_suspend",
+						"shub_int0_pullup","shub_int0_pulldown",
+						"shub_brmp_active","shub_brmp_suspend";
+		pinctrl-0 = <&shub_reset_active>;
+		pinctrl-1 = <&shub_reset_suspend>;
+		pinctrl-2 = <&shub_int0_active>;
+		pinctrl-3 = <&shub_int0_suspend>;
+		pinctrl-4 = <&shub_int0_pullup>;
+		pinctrl-5 = <&shub_int0_pulldown>;
+		pinctrl-6 = <&shub_brmp_active>;
+		pinctrl-7 = <&shub_brmp_suspend>;
+		shub,shub_acc_axis_val = <0>;
+		shub,shub_gyro_axis_val = <0>;
+		shub,shub_mag_axis_val = <0>;
 	};
+};
 
+&soc {
 	sharp,shub_acc {
 		status = "ok";
 		compatible = "sharp,shub_acc";
@@ -273,27 +251,28 @@
 		qcom,spi-csn-gpio = <&tlmm 02 0x00>;
 		qcom,spi-clk-gpio = <&tlmm 03 0x00>;
 	};
+};
 
-/* SH_USB_DRIVER -> */
-	qusb_phy0: qusb@c012000 {
-		reg = <0x0c012000 0x180>,
-			<0x01fcb24c 0x4>,
-			<0x00188018 0x4>;
-		reg-names = "qusb_phy_base",
-			"tcsr_clamp_dig_n_1p8",
-			"ref_clk_addr";
-		qcom,qusb-phy-init-seq = <0xf8 0x80
-					0x63 0x84
-					0x83 0x88
-					0xc0 0x8c
-					0x30 0x08
-					0x79 0x0c
-					0x21 0x10
-					0x14 0x9c
-					0x9f 0x1c
-					0x00 0x18>;
-	};
-/* SH_USB_DRIVER <- */
+&qusb_phy0 {
+	reg = <0x0c012000 0x180>,
+		<0x01fcb24c 0x4>,
+		<0x00188018 0x4>;
+	reg-names = "qusb_phy_base",
+		"tcsr_clamp_dig_n_1p8",
+		"ref_clk_addr";
+	/* TUNE2 comes from the init sequence instead of the efuse */
+	/delete-property/ qcom,tune2-efuse-bit-pos;
+	/delete-property/ qcom,tune2-efuse-num-bits;
+	qcom,qusb-phy-init-seq = <0xf8 0x80
+				0x63 0x84
+				0x83 0x88
+				0xc0 0x8c
+				0x30 0x08
+				0x79 0x0c
+				0x21 0x10
+				0x14 0x9c
+				0x9f 0x1c
+				0x00 0x18>;
 };
 
 #include "sharp-diavolo-vib.dtsi"

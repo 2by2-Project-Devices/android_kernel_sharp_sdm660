@@ -10,247 +10,237 @@
  * GNU General Public License for more details.
  */
 
-&soc {
-	tlmm: pinctrl@03000000 {
-		compatible = "qcom,sdm660-pinctrl";
-		reg = <0x03000000 0xc00000>;
-		interrupts = <0 208 0>;
-		gpio-controller;
-		#gpio-cells = <2>;
-		interrupt-controller;
-		#interrupt-cells = <2>;
+&tlmm {
+	/*****************************************/
+	/*  pinctrl customize setting            */
+	/*****************************************/
 
-		/*****************************************/
-		/*  pinctrl customize setting            */
-		/*****************************************/
+	/*****************************************/
+	/*  UART/Serial                          */
+	/*****************************************/
 
-		/*****************************************/
-		/*  UART/Serial                          */
-		/*****************************************/
-
-		/*****************************************/
-		/*  I2C                                  */
-		/*****************************************/
-		blsp1_i2c_2 {
-			blsp1_i2c_2_active: blsp1_i2c_2_active {
-				/* active state */
-				mux {
-					pins = "gpio6", "gpio7";
-					function = "blsp_i2c2";
-				};
-
-				config {
-					pins = "gpio6", "gpio7";
-					drive-strength = <2>;
-					bias-disable;
-				};
+	/*****************************************/
+	/*  I2C                                  */
+	/*****************************************/
+	blsp1_i2c_2 {
+		blsp1_i2c_2_active: blsp1_i2c_2_active {
+			/* active state */
+			mux {
+				pins = "gpio6", "gpio7";
+				function = "blsp_i2c2";
 			};
 
-			blsp1_i2c_2_sleep: blsp1_i2c_2_sleep {
-				/* suspended state */
-				mux {
-					pins = "gpio6", "gpio7";
-					function = "blsp_i2c2";
-				};
-
-				config {
-					pins = "gpio6", "gpio7";
-					drive-strength = <2>;
-					bias-disable;
-				};
+			config {
+				pins = "gpio6", "gpio7";
+				drive-strength = <2>;
+				bias-disable;
 			};
 		};
 
-		blsp2_i2c_2 {
-			blsp2_i2c_2_active: blsp2_i2c_2_active {
-				mux {
-					pins = "gpio22", "gpio23";
-					function = "blsp_i2c6";
-				};
-
-				config {
-					pins = "gpio22", "gpio23";
-					drive-strength = <2>;
-					bias-disable;
-				};
+		blsp1_i2c_2_sleep: blsp1_i2c_2_sleep {
+			/* suspended state */
+			mux {
+				pins = "gpio6", "gpio7";
+				function = "blsp_i2c2";
 			};
 
-			blsp2_i2c_2_sleep: blsp2_i2c_2_sleep {
-				mux {
-					pins = "gpio22", "gpio23";
-					function = "blsp_i2c6";
-				};
+			config {
+				pins = "gpio6", "gpio7";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
+	};
 
-				config {
-					pins = "gpio22", "gpio23";
-					drive-strength = <2>;
-					bias-disable;
-				};
+	blsp2_i2c_2 {
+		blsp2_i2c_2_active: blsp2_i2c_2_active {
+			mux {
+				pins = "gpio22", "gpio23";
+				function = "blsp_i2c6";
+			};
+
+			config {
+				pins = "gpio22", "gpio23";
+				drive-strength = <2>;
+				bias-disable;
 			};
 		};
 
-		/*****************************************/
-		/*  SPI                                  */
-		/*****************************************/
-		blsp1_spi_1 {
-			blsp1_spi_1_active: blsp1_spi_1_active {
-				mux {
-					pins = "gpio0", "gpio2", "gpio3";
-					function = "blsp_spi1";
-				};
-
-				config {
-					pins = "gpio0", "gpio2", "gpio3";
-					drive-strength = <6>;
-					bias-disable;
-				};
+		blsp2_i2c_2_sleep: blsp2_i2c_2_sleep {
+			mux {
+				pins = "gpio22", "gpio23";
+				function = "blsp_i2c6";
 			};
 
-			blsp1_spi_1_sleep: blsp1_spi_1_sleep {
-				mux {
-					pins = "gpio0", "gpio2", "gpio3";
-					function = "gpio";
-				};
+			config {
+				pins = "gpio22", "gpio23";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
+	};
 
-				config {
-					pins = "gpio0", "gpio2", "gpio3";
-					drive-strength = <6>;
-					bias-pull-down;
-				};
+	/*****************************************/
+	/*  SPI                                  */
+	/*****************************************/
+	blsp1_spi_1 {
+		blsp1_spi_1_active: blsp1_spi_1_active {
+			mux {
+				pins = "gpio0", "gpio2", "gpio3";
+				function = "blsp_spi1";
 			};
 
-			blsp1_spi_1_miso_active: blsp1_spi_1_miso_active {
-				mux {
-					pins = "gpio1";
-					function = "blsp_spi1";
-				};
-
-				config {
-					pins = "gpio1";
-					drive-strength = <2>;
-					bias-pull-down;
-				};
-			};
-
-			blsp1_spi_1_miso_sleep: blsp1_spi_1_miso_sleep {
-				mux {
-					pins = "gpio1";
-					function = "gpio";
-				};
-
-				config {
-					pins = "gpio1";
-					drive-strength = <2>;
-					bias-pull-down;
-				};
+			config {
+				pins = "gpio0", "gpio2", "gpio3";
+				drive-strength = <6>;
+				bias-disable;
 			};
 		};
 
-		blsp1_spi_4 {
-			blsp1_spi_4_active: blsp1_spi_4_active {
-				mux {
-					pins = "gpio12", "gpio14", "gpio15";
-					function = "blsp_spi4";
-				};
-
-				config {
-					pins = "gpio12", "gpio14", "gpio15";
-					drive-strength = <2>;
-					bias-disable;
-				};
+		blsp1_spi_1_sleep: blsp1_spi_1_sleep {
+			mux {
+				pins = "gpio0", "gpio2", "gpio3";
+				function = "gpio";
 			};
 
-			blsp1_spi_4_sleep: blsp1_spi_4_sleep {
-				mux {
-					pins = "gpio12", "gpio14", "gpio15";
-					function = "blsp_spi4";
-				};
-
-				config {
-					pins = "gpio12", "gpio14", "gpio15";
-					drive-strength = <2>;
-					bias-disable;
-				};
-			};
-
-			blsp1_spi_4_miso_active: blsp1_spi_4_miso_active {
-				mux {
-					pins = "gpio13";
-					function = "blsp_spi4";
-				};
-
-				config {
-					pins = "gpio13";
-					drive-strength = <2>;
-					bias-pull-down;
-				};
-			};
-
-			blsp1_spi_4_miso_sleep: blsp1_spi_4_miso_sleep {
-				mux {
-					pins = "gpio13";
-					function = "blsp_spi4";
-				};
-
-				config {
-					pins = "gpio13";
-					drive-strength = <2>;
-					bias-pull-down;
-				};
+			config {
+				pins = "gpio0", "gpio2", "gpio3";
+				drive-strength = <6>;
+				bias-pull-down;
 			};
 		};
 
-		blsp2_spi_4 {
-			blsp2_spi_4_active: blsp2_spi_4_active {
-				mux {
-					pins = "gpio28", "gpio30", "gpio31";
-					function = "blsp_spi8_a";
-				};
-
-				config {
-					pins = "gpio28", "gpio30", "gpio31";
-					drive-strength = <2>;
-					bias-disable;
-				};
+		blsp1_spi_1_miso_active: blsp1_spi_1_miso_active {
+			mux {
+				pins = "gpio1";
+				function = "blsp_spi1";
 			};
 
-			blsp2_spi_4_sleep: blsp2_spi_4_sleep {
-				mux {
-					pins = "gpio28", "gpio30", "gpio31";
-					function = "blsp_spi8_a";
-				};
+			config {
+				pins = "gpio1";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
 
-				config {
-					pins = "gpio28", "gpio30", "gpio31";
-					drive-strength = <2>;
-					bias-disable;
-				};
+		blsp1_spi_1_miso_sleep: blsp1_spi_1_miso_sleep {
+			mux {
+				pins = "gpio1";
+				function = "gpio";
 			};
 
-			blsp2_spi_4_miso_active: blsp2_spi_4_miso_active {
-				mux {
-					pins = "gpio29";
-					function = "blsp_spi8_a";
-				};
+			config {
+				pins = "gpio1";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+	};
 
-				config {
-					pins = "gpio29";
-					drive-strength = <2>;
-					bias-pull-down;
-				};
+	blsp1_spi_4 {
+		blsp1_spi_4_active: blsp1_spi_4_active {
+			mux {
+				pins = "gpio12", "gpio14", "gpio15";
+				function = "blsp_spi4";
 			};
 
-			blsp2_spi_4_miso_sleep: blsp2_spi_4_miso_sleep {
-				mux {
-					pins = "gpio29";
-					function = "blsp_spi8_a";
-				};
+			config {
+				pins = "gpio12", "gpio14", "gpio15";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
 
-				config {
-					pins = "gpio29";
-					drive-strength = <2>;
-					bias-pull-down;
-				};
+		blsp1_spi_4_sleep: blsp1_spi_4_sleep {
+			mux {
+				pins = "gpio12", "gpio14", "gpio15";
+				function = "blsp_spi4";
+			};
+
+			config {
+				pins = "gpio12", "gpio14", "gpio15";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
+
+		blsp1_spi_4_miso_active: blsp1_spi_4_miso_active {
+			mux {
+				pins = "gpio13";
+				function = "blsp_spi4";
+			};
+
+			config {
+				pins = "gpio13";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+
+		blsp1_spi_4_miso_sleep: blsp1_spi_4_miso_sleep {
+			mux {
+				pins = "gpio13";
+				function = "blsp_spi4";
+			};
+
+			config {
+				pins = "gpio13";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+	};
+
+	blsp2_spi_4 {
+		blsp2_spi_4_active: blsp2_spi_4_active {
+			mux {
+				pins = "gpio28", "gpio30", "gpio31";
+				function = "blsp_spi8_a";
+			};
+
+			config {
+				pins = "gpio28", "gpio30", "gpio31";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
+
+		blsp2_spi_4_sleep: blsp2_spi_4_sleep {
+			mux {
+				pins = "gpio28", "gpio30", "gpio31";
+				function = "blsp_spi8_a";
+			};
+
+			config {
+				pins = "gpio28", "gpio30", "gpio31";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
+
+		blsp2_spi_4_miso_active: blsp2_spi_4_miso_active {
+			mux {
+				pins = "gpio29";
+				function = "blsp_spi8_a";
+			};
+
+			config {
+				pins = "gpio29";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+
+		blsp2_spi_4_miso_sleep: blsp2_spi_4_miso_sleep {
+			mux {
+				pins = "gpio29";
+				function = "blsp_spi8_a";
+			};
+
+			config {
+				pins = "gpio29";
+				drive-strength = <2>;
+				bias-pull-down;
 			};
 		};
 	};

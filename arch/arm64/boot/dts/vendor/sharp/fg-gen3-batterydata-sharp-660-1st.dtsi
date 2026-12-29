@@ -11,7 +11,6 @@
  */
 
 qcom,sharp-660-1st {
-	qcom, = <24>;
 	qcom,max-voltage-uv = <4350000>;
 	qcom,fg-cc-cv-threshold-mv = <4340>;
 	qcom,fastchg-current-ma = <1750>;

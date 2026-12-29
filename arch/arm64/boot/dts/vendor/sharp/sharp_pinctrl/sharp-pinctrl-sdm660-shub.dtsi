@@ -10,107 +10,99 @@
  * GNU General Public License for more details.
  */
 
-&soc {
-	tlmm: pinctrl@03000000 {
-		compatible = "qcom,sdm660-pinctrl";
-		reg = <0x03000000 0xc00000>;
-		interrupts = <0 208 0>;
-		gpio-controller;
-		interrupt-controller;
+&tlmm {
+	/*****************************************/
+	/*  pinctrl customize setting            */
+	/*  SensorHub                            */
+	/*****************************************/
+	shub_reset_active: shub_reset_active {
+		mux {
+			pins = "gpio73";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio73";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+	shub_reset_suspend: shub_reset_suspend {
+		mux {
+			pins = "gpio73";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio73";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
 
-		/*****************************************/
-		/*  pinctrl customize setting            */
-		/*  SensorHub                            */
-		/*****************************************/
-		shub_reset_active: shub_reset_active {
-			mux {
-				pins = "gpio73";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio73";
-				drive-strength = <2>;
-				bias-disable;
-			};
+	shub_int0_active: shub_int0_active {
+		mux {
+			pins = "gpio69";
+			function = "gpio";
 		};
-		shub_reset_suspend: shub_reset_suspend {
-			mux {
-				pins = "gpio73";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio73";
-				drive-strength = <2>;
-				bias-disable;
-			};
+		config {
+			pins = "gpio69";
+			drive-strength = <2>;
+			bias-pull-up;
 		};
+	};
+	shub_int0_suspend: shub_int0_suspend {
+		mux {
+			pins = "gpio69";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio69";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+	shub_int0_pullup: shub_int0_pullup {
+		mux {
+			pins = "gpio69";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio69";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+	shub_int0_pulldown: shub_int0_pulldown {
+		mux {
+			pins = "gpio69";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio69";
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+	};
 
-		shub_int0_active: shub_int0_active {
-			mux {
-				pins = "gpio69";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio69";
-				drive-strength = <2>;
-				bias-pull-up;
-			};
+	shub_brmp_active: shub_brmp_active {
+		mux {
+			pins = "gpio44";
+			function = "gpio";
 		};
-		shub_int0_suspend: shub_int0_suspend {
-			mux {
-				pins = "gpio69";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio69";
-				drive-strength = <2>;
-				bias-pull-up;
-			};
+		config {
+			pins = "gpio44";
+			drive-strength = <2>;
+			bias-disable;
 		};
-		shub_int0_pullup: shub_int0_pullup {
-			mux {
-				pins = "gpio69";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio69";
-				drive-strength = <2>;
-				bias-pull-up;
-			};
+	};
+	shub_brmp_suspend: shub_brmp_suspend {
+		mux {
+			pins = "gpio44";
+			function = "gpio";
 		};
-		shub_int0_pulldown: shub_int0_pulldown {
-			mux {
-				pins = "gpio69";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio69";
-				drive-strength = <2>;
-				bias-pull-down;
-			};
-		};
-
-		shub_brmp_active: shub_brmp_active {
-			mux {
-				pins = "gpio44";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio44";
-				drive-strength = <2>;
-				bias-disable;
-			};
-		};
-		shub_brmp_suspend: shub_brmp_suspend {
-			mux {
-				pins = "gpio44";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio44";
-				drive-strength = <2>;
-				bias-disable;
-			};
+		config {
+			pins = "gpio44";
+			drive-strength = <2>;
+			bias-disable;
 		};
 	};
 };

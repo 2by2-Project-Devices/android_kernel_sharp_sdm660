@@ -10,58 +10,46 @@
  * GNU General Public License for more details.
  */
 
-&soc {
+&tlmm {
+	/*****************************************/
+	/*  pinctrl customize setting            */
+	/*****************************************/
 
-	tlmm: pinctrl@03000000 {
-		compatible = "qcom,sdm660-pinctrl";
-		reg = <0x03000000 0xc00000>;
-		interrupts = <0 208 0>;
-		gpio-controller;
-		#gpio-cells = <2>;
-		interrupt-controller;
-		#interrupt-cells = <2>;
-
-		/*****************************************/
-		/*  pinctrl customize setting            */
-		/*****************************************/
-
-		fpc_reset_reset: fpc_reset_reset {
-			mux {
-				pins = "gpio20";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio20";
-				drive-strength = <2>;
-				bias-disable;
-				output-low;
-			};
+	fpc_reset_reset: fpc_reset_reset {
+		mux {
+			pins = "gpio20";
+			function = "gpio";
 		};
-		fpc_reset_active: fpc_reset_active {
-			mux {
-				pins = "gpio20";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio20";
-				drive-strength = <2>;
-				bias-disable;
-				output-high;
-			};
+		config {
+			pins = "gpio20";
+			drive-strength = <2>;
+			bias-disable;
+			output-low;
 		};
-
-		fpc_irq_active: fpc_irq_active {
-			mux {
-				pins = "gpio72";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio72";
-				drive-strength = <2>;
-				bias-pull-down;
-			};
-		};
-
 	};
-};
+	fpc_reset_active: fpc_reset_active {
+		mux {
+			pins = "gpio20";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio20";
+			drive-strength = <2>;
+			bias-disable;
+			output-high;
+		};
+	};
 
+	fpc_irq_active: fpc_irq_active {
+		mux {
+			pins = "gpio72";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio72";
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+	};
+
+};

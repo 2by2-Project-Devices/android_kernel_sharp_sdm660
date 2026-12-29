@@ -10,50 +10,15 @@
  * GNU General Public License for more details.
  */
 
-/*****************************************/
-/*  Add SHARP include                    */
-/*****************************************/
 #include "sharp-common-sdm660-pm660.dtsi"
 #include "sharp-common-sdm660-pm660l.dtsi"
 #include "sharp-pinctrl-sdm660.dtsi"
 #include "sharp-common-sdm660-sdcc.dtsi"
 
-/*----------------------------------------*/
-/* Qualcomm settings.                     */
-/*----------------------------------------*/
 / {
-	aliases {
-		/delete-property/ spi1;
-		/delete-property/ spi4;
-		/delete-property/ spi8;
-		/delete-property/ i2c2;
-		/delete-property/ i2c6;
-
-		spi1 = &blsp1_spi_1;
-		spi4 = &blsp1_spi_4;
-		spi8 = &blsp2_spi_4;
-		i2c2 = &blsp1_i2c_2;
-		i2c6 = &blsp2_i2c_2;
-
-	};
-
-	soc {
-		/delete-node/ spi@c175000;	/* BLSP1 QUP1 (BLSP#1) */
-		/delete-node/ spi@c178000;	/* BLSP1 QUP4 (BLSP#4) */
-		/delete-node/ spi@c1b8000;	/* BLSP2 QUP4 (BLSP#8) */
-		/delete-node/ i2c@c176000;	/* BLSP1 QUP2 (BLSP#2) */
-		/delete-node/ i2c@c1b6000;	/* BLSP2 QUP2 (BLSP#6) */
-/* SH_AUDIO_DRIVER -> */ /*A-004*/
-		/delete-node/ msm-sdw-codec@152c1000;
-		/delete-node/ sdw_clk_data_pinctrl;
-		/delete-node/ wsa_spkr_en1_pinctrl;
-		/delete-node/ wsa_spkr_en2_pinctrl;
-/* SH_AUDIO_DRIVER <- */ /*A-004*/
-	};
-
 	reserved-memory {
 		/*----------------------------------------------*/
-		/* shrlog                                       */
+		/* shrlog (owned by the bootloader)             */
 		/*----------------------------------------------*/
 		shrlog_region: shrlog_region@a0000000 {
 			compatible = "removed-dma-pool";
@@ -61,212 +26,89 @@
 			reg = <0x0 0xa0000000 0x0 0x100000>;
 			label = "shrlog_region";
 		};
-		pstore_region: pstore_region@a0000000 {
-			compatible = "removed-dma-pool";
-			no-map;
+
+		/*----------------------------------------------*/
+		/* ramoops                                      */
+		/*----------------------------------------------*/
+		pstore_region: ramoops@a0100000 {
+			compatible = "ramoops";
 			reg = <0x0 0xa0100000 0x0 0x040000>;
-			label = "pstore_region";
+			record-size = <0x10000>;
+			console-size = <0x10000>;
+			pmsg-size = <0x20000>;
 		};
 	};
-
-	firmware: firmware {
-		android {
-			fstab {
-				odm {
-					compatible = "android,odm";
-					dev = "/dev/block/platform/soc/c0c4000.sdhci/by-name/odm";
-					type = "ext4";
-					mnt_flags = "ro,barrier=1,discard";
-					fsmgr_flags = "wait,verify";
-					status = "ok";
-				};
-				oem {
-					compatible = "android,oem";
-					dev = "/dev/block/platform/soc/c0c4000.sdhci/by-name/oem";
-					type = "ext4";
-					mnt_flags = "ro,barrier=1,discard";
-					fsmgr_flags = "wait,verify";
-					status = "ok";
-				};
-			};
-		};
-	};
-
 };
 
-/*----------------------------------------*/
-/* Add SHARP settings.                    */
-/*----------------------------------------*/
+/* The first stage mounts everything from the ramdisk fstab */
+&firmware {
+	android {
+		/delete-node/ vbmeta;
+		/delete-node/ fstab;
+	};
+};
+
+/*****************************************/
+/*  BLSP#1(BLSP1 QUP1)                   */
+/*****************************************/
+&spi_1 {
+	pinctrl-0 = <&blsp1_spi_1_active &blsp1_spi_1_miso_active>;
+	pinctrl-1 = <&blsp1_spi_1_sleep &blsp1_spi_1_miso_sleep>;
+};
+
+/*****************************************/
+/*  BLSP#2(BLSP1 QUP2)                   */
+/*****************************************/
+&i2c_2 {
+	/delete-property/ qcom,i2c-dat;
+	/delete-property/ qcom,i2c-clk;
+	pinctrl-names = "i2c_active", "i2c_sleep";
+	pinctrl-0 = <&blsp1_i2c_2_active>;
+	pinctrl-1 = <&blsp1_i2c_2_sleep>;
+	/delete-property/ pinctrl-2;
+
+	/delete-node/ smb1351-charger@1d;
+};
+
+/*****************************************/
+/*  BLSP#4(BLSP1 QUP4)                   */
+/*****************************************/
+&spi_4 {
+	pinctrl-0 = <&blsp1_spi_4_active &blsp1_spi_4_miso_active>;
+	pinctrl-1 = <&blsp1_spi_4_sleep &blsp1_spi_4_miso_sleep>;
+	/* The touch driver switches the pins by itself */
+	/delete-property/ qcom,use-pinctrl;
+};
+
+/*****************************************/
+/*  BLSP#6(BLSP2 QUP2)                   */
+/*****************************************/
+&i2c_6 {
+	/delete-property/ qcom,i2c-dat;
+	/delete-property/ qcom,i2c-clk;
+	pinctrl-names = "i2c_active", "i2c_sleep";
+	pinctrl-0 = <&blsp2_i2c_2_active>;
+	pinctrl-1 = <&blsp2_i2c_2_sleep>;
+	/delete-property/ pinctrl-2;
+
+	/delete-node/ nq@28;
+};
+
+/*****************************************/
+/*  BLSP#8(BLSP2 QUP4)                   */
+/*****************************************/
+&spi_8 {
+	pinctrl-0 = <&blsp2_spi_4_active &blsp2_spi_4_miso_active>;
+	pinctrl-1 = <&blsp2_spi_4_sleep &blsp2_spi_4_miso_sleep>;
+};
+
 &soc {
-	/*****************************************/
-	/*  BLSP#1(BLSP1 QUP1)      */
-	/*****************************************/
-	blsp1_spi_1: spi@c175000 {
-		compatible = "qcom,spi-qup-v2";
-		#address-cells = <1>;
-		#size-cells = <0>;
-		reg-names = "spi_physical", "spi_bam_physical";
-		reg = <0xc175000 0x600>,
-			<0xc144000 0x1f000>;
-		interrupt-names = "spi_irq", "spi_bam_irq";
-		interrupts = <0 95 0>, <0 238 0>;
-		spi-max-frequency = <48000000>;
-		pinctrl-names = "spi_default", "spi_sleep";
-		pinctrl-0 = <&blsp1_spi_1_active &blsp1_spi_1_miso_active>;
-		pinctrl-1 = <&blsp1_spi_1_sleep &blsp1_spi_1_miso_sleep>;
-		clocks = <&clock_gcc GCC_BLSP1_AHB_CLK>,
-			<&clock_gcc GCC_BLSP1_QUP1_SPI_APPS_CLK>;
-		clock-names = "iface_clk", "core_clk";
-		qcom,infinite-mode = <0>;
-		qcom,use-bam;
-		qcom,use-pinctrl;
-		qcom,ver-reg-exists;
-		qcom,bam-consumer-pipe-index = <4>;
-		qcom,bam-producer-pipe-index = <5>;
-		qcom,master-id = <86>;
-		status = "disabled";
-	};
-
-	/*****************************************/
-	/*  BLSP#2(BLSP1 QUP2)                   */
-	/*****************************************/
-	blsp1_i2c_2: i2c@c176000 {
-		compatible = "qcom,i2c-msm-v2";
-		#address-cells = <1>;
-		#size-cells = <0>;
-		reg-names = "qup_phys_addr";
-		reg = <0xc176000 0x600>;
-		interrupt-names = "qup_irq";
-		interrupts = <0 96 0>;
-		qcom,clk-freq-out = <400000>;
-		qcom,clk-freq-in  = <19200000>;
-		clock-names = "iface_clk", "core_clk";
-		clocks = <&clock_gcc GCC_BLSP1_AHB_CLK>,
-			<&clock_gcc GCC_BLSP1_QUP2_I2C_APPS_CLK>;
-
-		pinctrl-names = "i2c_active", "i2c_sleep";
-		pinctrl-0 = <&blsp1_i2c_2_active>;
-		pinctrl-1 = <&blsp1_i2c_2_sleep>;
-		qcom,noise-rjct-scl = <0>;
-		qcom,noise-rjct-sda = <0>;
-		qcom,master-id = <86>;
-		dmas = <&dma_blsp1 6 64 0x20000020 0x20>,
-			<&dma_blsp1 7 32 0x20000020 0x20>;
-		dma-names = "tx", "rx";
-		status = "disabled";
-	};
-
-	/*****************************************/
-	/*  BLSP#3(can be accessed from TZ)      */
-	/*****************************************/
-
-	/*****************************************/
-	/*  BLSP#4(BLSP1 QUP4)                   */
-	/*****************************************/
-	blsp1_spi_4: spi@c178000 {
-		compatible = "qcom,spi-qup-v2";
-		#address-cells = <1>;
-		#size-cells = <0>;
-		reg-names = "spi_physical", "spi_bam_physical";
-		reg = <0xc178000 0x600>,
-			<0xc144000 0x1f000>;
-		interrupt-names = "spi_irq", "spi_bam_irq";
-		interrupts = <0 98 0>, <0 238 0>;
-		spi-max-frequency = <48000000>;
-		pinctrl-names = "spi_default", "spi_sleep";
-		pinctrl-0 = <&blsp1_spi_4_active &blsp1_spi_4_miso_active>;
-		pinctrl-1 = <&blsp1_spi_4_sleep &blsp1_spi_4_miso_sleep>;
-		clocks = <&clock_gcc GCC_BLSP1_AHB_CLK>,
-			<&clock_gcc GCC_BLSP1_QUP4_SPI_APPS_CLK>;
-		clock-names = "iface_clk", "core_clk";
-		qcom,infinite-mode = <0>;
-		qcom,use-bam;
-//		qcom,use-pinctrl;
-		qcom,ver-reg-exists;
-		qcom,bam-consumer-pipe-index = <10>;
-		qcom,bam-producer-pipe-index = <11>;
-		qcom,master-id = <86>;
-		status = "disabled";
-	};
-
-	/*****************************************/
-	/*  BLSP#5(assigned to qcom)             */
-	/*****************************************/
-
-	/*****************************************/
-	/*  BLSP#6(BLSP2 QUP2)                   */
-	/*****************************************/
-	blsp2_i2c_2: i2c@c1b6000 {
-		compatible = "qcom,i2c-msm-v2";
-		#address-cells = <1>;
-		#size-cells = <0>;
-		reg-names = "qup_phys_addr";
-		reg = <0xc1b6000 0x600>;
-		interrupt-names = "qup_irq";
-		interrupts = <0 102 0>;
-		qcom,clk-freq-out = <400000>;
-		qcom,clk-freq-in  = <19200000>;
-		clock-names = "iface_clk", "core_clk";
-		clocks = <&clock_gcc GCC_BLSP2_AHB_CLK>,
-			<&clock_gcc GCC_BLSP2_QUP2_I2C_APPS_CLK>;
-
-		pinctrl-names = "i2c_active", "i2c_sleep";
-		pinctrl-0 = <&blsp2_i2c_2_active>;
-		pinctrl-1 = <&blsp2_i2c_2_sleep>;
-		qcom,noise-rjct-scl = <0>;
-		qcom,noise-rjct-sda = <0>;
-		qcom,master-id = <84>;
-		dmas = <&dma_blsp2 6 64 0x20000020 0x20>,
-			<&dma_blsp2 7 32 0x20000020 0x20>;
-		dma-names = "tx", "rx";
-		status = "disabled";
-	};
-
-	/*****************************************/
-	/*  BLSP#7(NOT USE)                      */
-	/*****************************************/
-
-	/*****************************************/
-	/*  BLSP#8(BLSP2 QUP4)                   */
-	/*****************************************/
-	blsp2_spi_4: spi@c1b8000 {
-		compatible = "qcom,spi-qup-v2";
-		#address-cells = <1>;
-		#size-cells = <0>;
-		reg-names = "spi_physical", "spi_bam_physical";
-		reg = <0xc1b8000 0x600>,
-			<0xc184000 0x1f000>;
-		interrupt-names = "spi_irq", "spi_bam_irq";
-		interrupts = <0 104 0>, <0 239 0>;
-		spi-max-frequency = <48000000>;
-		pinctrl-names = "spi_default", "spi_sleep";
-		pinctrl-0 = <&blsp2_spi_4_active &blsp2_spi_4_miso_active>;
-		pinctrl-1 = <&blsp2_spi_4_sleep &blsp2_spi_4_miso_sleep>;
-		clocks = <&clock_gcc GCC_BLSP2_AHB_CLK>,
-			<&clock_gcc GCC_BLSP2_QUP4_SPI_APPS_CLK>;
-		clock-names = "iface_clk", "core_clk";
-		qcom,infinite-mode = <0>;
-		qcom,use-bam;
-		qcom,use-pinctrl;
-		qcom,ver-reg-exists;
-		qcom,bam-consumer-pipe-index = <10>;
-		qcom,bam-producer-pipe-index = <11>;
-		qcom,master-id = <84>;
-		status = "disabled";
-	};
-
-        sharp,sh_smd_read{
-		status = "ok";
-		compatible = "sharp,sh_smd_read";
-	};
-
 	/*----------------------------------------------*/
 	/* gpio_keys                                    */
 	/*----------------------------------------------*/
 	gpio_keys {
-		/delete-property/ pinctrl-names;
-		/delete-property/ pinctrl-0;
-		/delete-property/ pinctrl-1;
+		pinctrl-names = "default";
+		pinctrl-0 = <&key_vol_down_default>;
 
 		/delete-node/ camera_focus;
 		/delete-node/ camera_snapshot;
@@ -282,117 +124,70 @@
 		};
 	};
 
-	/*----------------------------------------------*/
-	/* ramoops(shrlog)                              */
-	/*----------------------------------------------*/
-	ramoops {
-		compatible = "ramoops";
-		status = "okay";
-		memory-region = <&pstore_region>;
-		console-size = <0x0 0x10000>;
-		record-size = <0x0 0x10000>;
-		pmsg-size = <0x0 0x20000>;
-		ftrace-size = <0x0 0x0>;
-		ecc-size = <0x0>;
-	};
-
-	/*----------------------------------------------*/
-	/* shrlog                                       */
-	/*----------------------------------------------*/
-	sharp,shrlog {
-		compatible = "sharp,shrlog";
-		memory-region = <&shrlog_region>;
-		sharp,shrlog-offset = <0x0>;
-		sharp,shrlog-linux-offset = <0x0>;
-		sharp,aboot-log-region = <&shrlog_region>;
-		sharp,shrlog-abootlog-offset = <0x80000>;
-	};
-
-/* SH_AUDIO_DRIVER -> */ /*A-001*/
-	int_codec: sound {
-		qcom,msm-mbhc-hphl-swh = <1>;
-		qcom,msm-mbhc-gnd-swh = <1>;
-		qcom,msm-micbias1-ext-cap;
-
-		qcom,wsa-disable;
-		qcom,wsa-max-devs = <0>;
-		/delete-property/ qcom,wsa-devs;
-		/delete-property/ qcom,wsa-aux-dev-prefix;
-
-		/delete-property/ qcom,ext-disp-audio-rx;
-		/delete-property/ qcom,msm-micbias2-ext-cap;
-		/delete-property/ qcom,us-euro-gpios;
-		/delete-property/ qcom,cdc-dmic-gpios;
-
-		qcom,audio-routing =
-			"RX_BIAS", "INT_MCLK0",
-			"SPK_RX_BIAS", "INT_MCLK0",
-			"INT_LDO_H", "INT_MCLK0",
-			"MIC BIAS External", "Handset Mic",
-			"MIC BIAS External2", "Headset Mic",
-			"MIC BIAS External", "Secondary Mic",
-			"AMIC1", "MIC BIAS External",
-			"AMIC2", "MIC BIAS External2",
-			"AMIC3", "MIC BIAS External",
-			"PDM_IN_RX1", "PDM_OUT_RX1",
-			"PDM_IN_RX2", "PDM_OUT_RX2",
-			"PDM_IN_RX3", "PDM_OUT_RX3",
-			"ADC1_IN", "ADC1_OUT",
-			"ADC2_IN", "ADC2_OUT",
-			"ADC3_IN", "ADC3_OUT";
-/* SH_AUDIO_DRIVER -> */ /*A-004*/
-		asoc-codec = <&stub_codec>, <&msm_digital_codec>,
-			<&pmic_analog_codec>,<&ext_disp_audio_codec>;
-		asoc-codec-names = "msm-stub-codec.1", "msm-dig-codec",
-			"analog-codec", "msm-ext-disp-audio-codec-rx";
-/* SH_AUDIO_DRIVER <- */ /*A-004*/
-	};
-/* SH_AUDIO_DRIVER <- */ /*A-001*/
-    /*--------------------------------------------------*/
-    /* msm_thermal cpu_clock/cpu restriction thresholds */
-    /*--------------------------------------------------*/
-    qcom,msm-thermal {
-        qcom,core-limit-temp = <75>;
-        qcom,core-temp-hysteresis = <5>;
-    };
-
-/* SH_USB_DRIVER -> */
-	usb3: ssusb@a800000 {
-		dwc3@a800000 {
-			/* usb-phy = <&qusb_phy0>, <&ssphy>; */
-			usb-phy = <&qusb_phy0>, <&usb_nop_phy>;
-			maximum-speed = "high-speed";
-		};
-	};
-
-	usb_nop_phy:usb_nop_phy{
+	usb_nop_phy: usb_nop_phy {
 		compatible = "usb-nop-xceiv";
 	};
-
-	ssphy: ssphy@c010000 {
-		status = "disabled";
-	};
-/* SH_USB_DRIVER <- */
 };
-/*****************************************/
-/*  BLSP#2(BLSP1 QUP2)                   */
-/*****************************************/
+
+&int_codec {
+	qcom,msm-mbhc-hphl-swh = <1>;
+	qcom,msm-mbhc-gnd-swh = <1>;
+	qcom,msm-micbias1-ext-cap;
+
+	qcom,wsa-disable;
+	qcom,wsa-max-devs = <0>;
+	/delete-property/ qcom,wsa-devs;
+	/delete-property/ qcom,wsa-aux-dev-prefix;
+
+	/delete-property/ qcom,ext-disp-audio-rx;
+	/delete-property/ qcom,msm-micbias2-ext-cap;
+	/delete-property/ qcom,us-euro-gpios;
+	/delete-property/ qcom,cdc-dmic-gpios;
+
+	qcom,audio-routing =
+		"RX_BIAS", "INT_MCLK0",
+		"SPK_RX_BIAS", "INT_MCLK0",
+		"INT_LDO_H", "INT_MCLK0",
+		"MIC BIAS External", "Handset Mic",
+		"MIC BIAS External2", "Headset Mic",
+		"MIC BIAS External", "Secondary Mic",
+		"AMIC1", "MIC BIAS External",
+		"AMIC2", "MIC BIAS External2",
+		"AMIC3", "MIC BIAS External",
+		"PDM_IN_RX1", "PDM_OUT_RX1",
+		"PDM_IN_RX2", "PDM_OUT_RX2",
+		"PDM_IN_RX3", "PDM_OUT_RX3",
+		"ADC1_IN", "ADC1_OUT",
+		"ADC2_IN", "ADC2_OUT",
+		"ADC3_IN", "ADC3_OUT";
+
+	asoc-codec = <&stub_codec>, <&msm_digital_codec>,
+		<&pmic_analog_codec>, <&ext_disp_audio_codec>;
+	asoc-codec-names = "msm-stub-codec.1", "msm-dig-codec",
+		"analog-codec", "msm-ext-disp-audio-codec-rx";
+};
+
+&pmic_analog_codec {
+	qcom,cdc-micbias-cfilt-mv = <2700000>;
+};
+
+/* No WSA speaker amplifiers */
+&msm_sdw_codec {
+	status = "disabled";
+};
+
+/* The USB port only has the high speed lanes */
+&usb3 {
+	dwc3@a800000 {
+		usb-phy = <&qusb_phy0>, <&usb_nop_phy>;
+		maximum-speed = "high-speed";
+	};
+};
+
+&ssphy {
+	status = "disabled";
+};
+
 &uartblsp1dm1 {
 	status = "disabled";
 };
-
-/*****************************************/
-/*  BLSP#7(BLSP2 QUP3)                   */
-/*****************************************/
-&spi_7 {
-	status = "disabled";
-};
-
-/* SH_AUDIO_DRIVER -> */ /*A-001*/
-&pm660l_3 {
-	pmic_analog_codec: analog-codec@f000 {
-		qcom,cdc-micbias-cfilt-mv = <2700000>;
-	};
-};
-/* SH_AUDIO_DRIVER <- */ /*A-001*/
-

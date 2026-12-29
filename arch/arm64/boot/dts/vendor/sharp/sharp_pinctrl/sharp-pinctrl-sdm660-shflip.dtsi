@@ -10,40 +10,32 @@
  * GNU General Public License for more details.
  */
 
-&soc {
-	tlmm: pinctrl@03000000 {
-		compatible = "qcom,sdm660-pinctrl";
-		reg = <0x03000000 0xc00000>;
-		interrupts = <0 208 0>;
-		gpio-controller;
-		interrupt-controller;
-
-		/*****************************************/
-		/*  pinctrl customize setting            */
-		/*  Flip detection by Hall Sensor            */
-		/*****************************************/
-		shflip_det_active: shflip_det_active {
-			mux {
-				pins = "gpio75";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio75";
-				drive-strength = <2>;
-				bias-pull-up;
-			};
+&tlmm {
+	/*****************************************/
+	/*  pinctrl customize setting            */
+	/*  Flip detection by Hall Sensor            */
+	/*****************************************/
+	shflip_det_active: shflip_det_active {
+		mux {
+			pins = "gpio75";
+			function = "gpio";
 		};
-		
-		shflip_det_suspend: shflip_det_suspend {
-			mux {
-				pins = "gpio75";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio75";
-				drive-strength = <2>;
-				bias-pull-up;
-			};
+		config {
+			pins = "gpio75";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+	
+	shflip_det_suspend: shflip_det_suspend {
+		mux {
+			pins = "gpio75";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio75";
+			drive-strength = <2>;
+			bias-pull-up;
 		};
 	};
 };

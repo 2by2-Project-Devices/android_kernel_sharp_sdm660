@@ -10,38 +10,32 @@
  * GNU General Public License for more details.
  */
 
-&soc {
-	tlmm: pinctrl@03000000 {
-		compatible = "qcom,sdm660-pinctrl";
-		reg = <0x03000000 0xc00000>;
-		interrupts = <0 208 0>;
-
-		/*****************************************/
-		/*  pinctrl customize setting            */
-		/*  ProximitySensor                      */
-		/*****************************************/
-		prox_int_active: prox_int_active {
-			mux {
-				pins = "gpio71";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio71";
-				drive-strength = <2>;
-				bias-disable;
-			};
+&tlmm {
+	/*****************************************/
+	/*  pinctrl customize setting            */
+	/*  ProximitySensor                      */
+	/*****************************************/
+	prox_int_active: prox_int_active {
+		mux {
+			pins = "gpio71";
+			function = "gpio";
 		};
+		config {
+			pins = "gpio71";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
 
-		prox_int_suspend: prox_int_suspend {
-			mux {
-				pins = "gpio71";
-				function = "gpio";
-			};
-			config {
-				pins = "gpio71";
-				drive-strength = <2>;
-				bias-disable;
-			};
+	prox_int_suspend: prox_int_suspend {
+		mux {
+			pins = "gpio71";
+			function = "gpio";
+		};
+		config {
+			pins = "gpio71";
+			drive-strength = <2>;
+			bias-disable;
 		};
 	};
 };

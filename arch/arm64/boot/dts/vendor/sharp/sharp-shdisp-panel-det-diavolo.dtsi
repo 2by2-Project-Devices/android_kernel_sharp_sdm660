@@ -13,11 +13,13 @@
 &soc {
 	sharp_mdss_panel_det: sharp,mdss_panel_det {
 		compatible = "sharp,panel_det";
-		detin =<&pm660l_gpios 06 0>;
-		interrupts = <0x2 0xc5 0x0>;
+		detin = <&pm660l_gpios 6 0>;
+		interrupts = <0x2 0xc5 0x0 IRQ_TYPE_NONE>;
 		interrupt-parent = <&spmi_bus>;
 		interrupt-names = "detin";
-		status="ok";
+		pinctrl-names = "default";
+		pinctrl-0 = <&lcd_detin_default>;
+		status = "ok";
 	};
 
 	sharp_mdss_panel_mipierr: sharp,mdss_panel_mipierr {
@@ -26,6 +28,6 @@
 		interrupts = <48 0>;
 		interrupt-parent = <&tlmm>;
 		interrupt-names = "mipierr";
-		status="ok";
+		status = "ok";
 	};
 };

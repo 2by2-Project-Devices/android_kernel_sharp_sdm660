@@ -10,100 +10,94 @@
  * GNU General Public License for more details.
  */
 
-&soc {
-	tlmm: pinctrl@03000000 {
-		compatible = "qcom,sdm660-pinctrl";
-		reg = <0x03000000 0xc00000>;
-		interrupts = <0 208 0>;
-
-		shtps_test_mode_pull_up: shtps_test_mode_pull_up {
-			config {
-				pins = "gpio74";
-				drive-strength = <2>;
-				bias-pull-up;
-			};
+&tlmm {
+	shtps_test_mode_pull_up: shtps_test_mode_pull_up {
+		config {
+			pins = "gpio74";
+			drive-strength = <2>;
+			bias-pull-up;
 		};
-
-		shtps_test_mode_pull_down: shtps_test_mode_pull_down {
-			config {
-				pins = "gpio74";
-				drive-strength = <2>;
-				bias-pull-down;
-			};
-		};
-
-		shtps_esd_spi: shtps_esd_spi {
-			/* active state */
-			mux {
-				/* MOSI, CS, CLK */
-				pins = "gpio12", "gpio14", "gpio15";
-				function = "blsp_spi4";
-			};
-
-			config {
-				pins = "gpio12", "gpio14", "gpio15";
-				drive-strength = <2>;
-				bias-disable;
-			};
-		};
-
-		shtps_esd_gpio: shtps_esd_gpio {
-			/* suspended state */
-			mux {
-				/* MOSI, CS, CLK */
-				pins = "gpio12", "gpio14", "gpio15";
-				function = "gpio";
-			};
-
-			config {
-				pins = "gpio12", "gpio14", "gpio15";
-				drive-strength = <2>;
-				bias-disable;
-			};
-		};
-
-		shtps_esd_miso_spi: shtps_esd_miso_spi {
-			/* MISO */
-			mux {
-				pins = "gpio13";
-				function = "blsp_spi4";
-			};
-
-			config {
-				pins = "gpio13";
-				drive-strength = <2>;
-				bias-pull-down;
-			};
-		};
-
-		shtps_esd_miso_gpio: shtps_esd_miso_gpio {
-			/* MISO */
-			mux {
-				pins = "gpio13";
-				function = "gpio";
-			};
-
-			config {
-				pins = "gpio13";
-				drive-strength = <2>;
-				bias-pull-down;
-			};
-		};
-
-		shtps_int_active: shtps_int_active {
-			/* INT */
-			mux {
-				pins = "gpio67";
-				function = "gpio";
-			};
-
-			config {
-				pins = "gpio67";
-				drive-strength = <2>;
-				bias-pull-up;
-			};
-		};
-
 	};
+
+	shtps_test_mode_pull_down: shtps_test_mode_pull_down {
+		config {
+			pins = "gpio74";
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+	};
+
+	shtps_esd_spi: shtps_esd_spi {
+		/* active state */
+		mux {
+			/* MOSI, CS, CLK */
+			pins = "gpio12", "gpio14", "gpio15";
+			function = "blsp_spi4";
+		};
+
+		config {
+			pins = "gpio12", "gpio14", "gpio15";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+
+	shtps_esd_gpio: shtps_esd_gpio {
+		/* suspended state */
+		mux {
+			/* MOSI, CS, CLK */
+			pins = "gpio12", "gpio14", "gpio15";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio12", "gpio14", "gpio15";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+
+	shtps_esd_miso_spi: shtps_esd_miso_spi {
+		/* MISO */
+		mux {
+			pins = "gpio13";
+			function = "blsp_spi4";
+		};
+
+		config {
+			pins = "gpio13";
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+	};
+
+	shtps_esd_miso_gpio: shtps_esd_miso_gpio {
+		/* MISO */
+		mux {
+			pins = "gpio13";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio13";
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+	};
+
+	shtps_int_active: shtps_int_active {
+		/* INT */
+		mux {
+			pins = "gpio67";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio67";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+
 };
 
