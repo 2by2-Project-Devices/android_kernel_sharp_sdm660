@@ -817,8 +817,14 @@ static int fg_get_batt_profile(struct fg_dev *fg)
 		return -ENXIO;
 	}
 
+#ifdef CONFIG_ARCH_DIAVOLO
+	/* Select the only profile by its type, whatever the battery ID is */
+	profile_node = of_batterydata_get_best_profile(batt_node,
+				fg->batt_id_ohms / 1000, "sharp");
+#else
 	profile_node = of_batterydata_get_best_profile(batt_node,
 				fg->batt_id_ohms / 1000, NULL);
+#endif
 	if (IS_ERR(profile_node))
 		return PTR_ERR(profile_node);
 
