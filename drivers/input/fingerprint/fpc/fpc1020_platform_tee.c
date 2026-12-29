@@ -37,12 +37,6 @@
 #include <linux/regulator/consumer.h>
 #include <linux/wakelock.h>
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-#ifdef CONFIG_SHARP_SHTERM
-#include "misc/shterm_k.h"
-#endif /* CONFIG_SHARP_SHTERM */
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
-
 #define FPC_TTW_HOLD_TIME 1000
 
 #define RESET_LOW_SLEEP_MIN_US 5000
@@ -55,30 +49,6 @@
 #define PWR_ON_SLEEP_MAX_US (PWR_ON_SLEEP_MIN_US + 900)
 
 #define NUM_PARAMS_REG_ENABLE_SET 2
-
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-static int sh_debug_fpsensor = 0;
-module_param(sh_debug_fpsensor, int, 0664);
-
-#ifdef dev_info
-#undef dev_info
-#endif
-
-#define dev_info(dev, fmt, ...) \
-    if (sh_debug_fpsensor) {\
-            dev_printk(KERN_INFO, dev, fmt, ##__VA_ARGS__);\
-    }
-
-
-#ifdef dev_dbg
-#undef dev_dbg
-#endif
-
-#define dev_dbg(dev, fmt, ...) \
-    if (sh_debug_fpsensor) {\
-            dev_printk(KERN_DEBUG, dev, fmt, ##__VA_ARGS__);\
-    }
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 
 static const char * const pctl_names[] = {
 	"fpc1020_reset_reset",
@@ -93,11 +63,7 @@ struct vreg_config {
 	int ua_load;
 };
 
-static const struct vreg_config const vreg_conf[] = {
-#ifndef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	{ "vdd_ana", 1800000UL, 1800000UL, 6000, },
-	{ "vcc_spi", 1800000UL, 1800000UL, 10, },
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
+static const struct vreg_config vreg_conf[] = {
 	{ "vdd_io", 1800000UL, 1800000UL, 6000, },
 };
 
@@ -114,14 +80,7 @@ struct fpc1020_data {
 	struct mutex lock; /* To set/get exported values in sysfs */
 	bool prepared;
 	atomic_t wakeup_enabled; /* Used both in ISR and non-ISR */
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	int irqcounter_enable;
-#endif
 };
-
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-static int sh_fpsensor_irqcount = 0;
-#endif
 
 static int vreg_setup(struct fpc1020_data *fpc1020, const char *name,
 	bool enable)
@@ -138,18 +97,10 @@ static int vreg_setup(struct fpc1020_data *fpc1020, const char *name,
 			goto found;
 	}
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
 	dev_dbg(dev, "Regulator %s not found\n", name);
 	return 0;
-#else /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
-	dev_err(dev, "Regulator %s not found\n", name);
-	return -EINVAL;
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 
 found:
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	dev_dbg(dev, "[S]%s name=%s enable=%d\n", __func__, name, enable);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 	vreg = fpc1020->vreg[i];
 	if (enable) {
 		if (!vreg) {
@@ -169,11 +120,7 @@ found:
 					name, rc);
 		}
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
 		rc = regulator_set_load(vreg, vreg_conf[i].ua_load);
-#else
-		rc = regulator_set_optimum_mode(vreg, vreg_conf[i].ua_load);
-#endif
 		if (rc < 0)
 			dev_err(dev, "Unable to set current on %s, %d\n",
 					name, rc);
@@ -185,9 +132,7 @@ found:
 			vreg = NULL;
 		}
 		fpc1020->vreg[i] = vreg;
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
 		dev_dbg(dev, "enable %s\n", name);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 	} else {
 		if (vreg) {
 			if (regulator_is_enabled(vreg)) {
@@ -199,15 +144,6 @@ found:
 		}
 		rc = 0;
 	}
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-#ifdef CONFIG_SHARP_SHTERM
-	if (fpc1020->vreg[i] != NULL) {
-		shterm_k_set_info( SHTERM_INFO_FINGER_AUTH, 1);
-	} else {
-		shterm_k_set_info( SHTERM_INFO_FINGER_AUTH, 0);
-	}
-#endif
-#endif
 
 	return rc;
 }
@@ -248,9 +184,6 @@ static int select_pin_ctl(struct fpc1020_data *fpc1020, const char *name)
 	int rc;
 	struct device *dev = fpc1020->dev;
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	dev_dbg(dev, "[S]%s name=%s\n", __func__, name);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 	for (i = 0; i < ARRAY_SIZE(fpc1020->pinctrl_state); i++) {
 		const char *n = pctl_names[i];
 
@@ -278,9 +211,6 @@ static ssize_t pinctl_set(struct device *dev,
 	struct fpc1020_data *fpc1020 = dev_get_drvdata(dev);
 	int rc;
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	dev_dbg(dev, "[S]%s count=%d\n", __func__, (int)count);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 	mutex_lock(&fpc1020->lock);
 	rc = select_pin_ctl(fpc1020, buf);
 	mutex_unlock(&fpc1020->lock);
@@ -297,10 +227,6 @@ static ssize_t regulator_enable_set(struct device *dev,
 	char name[16];
 	int rc;
 	bool enable;
-
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	dev_dbg(fpc1020->dev, "[S]%s count=%d\n", __func__, (int)count);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 
 	if (NUM_PARAMS_REG_ENABLE_SET != sscanf(buf, "%15[^,],%c", name, &op))
 		return -EINVAL;
@@ -352,17 +278,11 @@ static ssize_t hw_reset_set(struct device *dev,
 	int rc;
 	struct fpc1020_data *fpc1020 = dev_get_drvdata(dev);
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	dev_dbg(dev, "[S]%s name=%s count=%d\n", __func__, buf, (int)count);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 	if (!strncmp(buf, "reset", strlen("reset"))) {
 		mutex_lock(&fpc1020->lock);
 		rc = hw_reset(fpc1020);
 		mutex_unlock(&fpc1020->lock);
 	} else {
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-		dev_dbg(dev, "[E]%s name=%s not found\n", __func__, buf);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 		return -EINVAL;
 	}
 
@@ -386,9 +306,6 @@ static int device_prepare(struct fpc1020_data *fpc1020, bool enable)
 {
 	int rc;
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	dev_dbg(fpc1020->dev, "[S]%s enable=%d\n", __func__, enable);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 	mutex_lock(&fpc1020->lock);
 	if (enable && !fpc1020->prepared) {
 		fpc1020->prepared = true;
@@ -446,22 +363,12 @@ static ssize_t device_prepare_set(struct device *dev,
 	int rc;
 	struct fpc1020_data *fpc1020 = dev_get_drvdata(dev);
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	dev_dbg(fpc1020->dev, "[S]%s count=%d\n", __func__, (int)count);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 	if (!strncmp(buf, "enable", strlen("enable")))
 		rc = device_prepare(fpc1020, true);
 	else if (!strncmp(buf, "disable", strlen("disable")))
 		rc = device_prepare(fpc1020, false);
 	else
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	{
-		dev_dbg(fpc1020->dev, "[E]%s -EINVAL\n", __func__);
 		return -EINVAL;
-	}
-#else /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
-		return -EINVAL;
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 
 	return rc ? rc : count;
 }
@@ -501,14 +408,7 @@ static ssize_t irq_get(struct device *dev,
 	struct fpc1020_data *fpc1020 = dev_get_drvdata(dev);
 	int irq = gpio_get_value(fpc1020->irq_gpio);
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	ssize_t ret = 0;
-	dev_dbg(fpc1020->dev, "[S]%s\n", __func__);
-	ret =scnprintf(buf, PAGE_SIZE, "%i\n", irq);
-	return ret;
-#else /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 	return scnprintf(buf, PAGE_SIZE, "%i\n", irq);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 }
 
 /**
@@ -527,48 +427,6 @@ static ssize_t irq_ack(struct device *dev,
 }
 static DEVICE_ATTR(irq, S_IRUSR | S_IWUSR, irq_get, irq_ack);
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-static ssize_t sh_irqcounter_enable(struct device *dev,
-	struct device_attribute *attr, const char *buf, size_t count)
-{
-	struct fpc1020_data *fpc1020 = dev_get_drvdata(dev);
-	ssize_t ret = count;
-
-	dev_dbg(fpc1020->dev, "[S]%s count=%d\n", __func__, (int)count);
-	mutex_lock(&fpc1020->lock);
-	if (!strncmp(buf, "enable", strlen("enable"))) {
-		fpc1020->irqcounter_enable = 1;
-		sh_fpsensor_irqcount = 0;
-	}
-	else if (!strncmp(buf, "disable", strlen("disable"))) {
-		fpc1020->irqcounter_enable = 0;
-		sh_fpsensor_irqcount = 0;
-	}
-	else {
-		ret = -EINVAL;
-	}
-	mutex_unlock(&fpc1020->lock);
-
-	return ret;
-}
-static DEVICE_ATTR(irqcounter_enable, S_IWUSR, NULL, sh_irqcounter_enable);
-
-static ssize_t sh_irqcount_get(struct device *dev,
-	struct device_attribute *attr,
-	char *buf)
-{
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	if(sh_fpsensor_irqcount)
-		return scnprintf(buf, PAGE_SIZE, "\n\t(2/2)Fingerprint IRQ Test OK! irq_count = %d\n", sh_fpsensor_irqcount);
-
-	return scnprintf(buf, PAGE_SIZE, "\n\t(2/2)Fingerprint IRQ Test NG! irq_count = %d\n", sh_fpsensor_irqcount);
-#else /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
-	return scnprintf(buf, PAGE_SIZE, "%d\n", shfp_irqcount);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
-}
-static DEVICE_ATTR(irqcount, S_IRUSR, sh_irqcount_get, NULL);
-
-
 static ssize_t sh_is_power_enabled(struct device *dev,
 	struct device_attribute *attr,
 	char *buf)
@@ -579,9 +437,6 @@ static ssize_t sh_is_power_enabled(struct device *dev,
 }
 static DEVICE_ATTR(is_power_enabled, S_IRUSR, sh_is_power_enabled, NULL);
 
-
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
-
 static struct attribute *attributes[] = {
 	&dev_attr_pinctl_set.attr,
 	&dev_attr_device_prepare.attr,
@@ -590,11 +445,7 @@ static struct attribute *attributes[] = {
 	&dev_attr_wakeup_enable.attr,
 	&dev_attr_clk_enable.attr,
 	&dev_attr_irq.attr,
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	&dev_attr_irqcounter_enable.attr,
-	&dev_attr_irqcount.attr,
 	&dev_attr_is_power_enabled.attr,
-#endif
 	NULL
 };
 
@@ -612,11 +463,6 @@ static irqreturn_t fpc1020_irq_handler(int irq, void *handle)
 		wake_lock_timeout(&fpc1020->ttw_wl,
 					msecs_to_jiffies(FPC_TTW_HOLD_TIME));
 	}
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	if (fpc1020->irqcounter_enable) {
-		sh_fpsensor_irqcount++;
-	}
-#endif
 
 	sysfs_notify(&fpc1020->dev->kobj, NULL, dev_attr_irq.attr.name);
 
@@ -630,9 +476,6 @@ static int fpc1020_request_named_gpio(struct fpc1020_data *fpc1020,
 	struct device_node *np = dev->of_node;
 	int rc = of_get_named_gpio(np, label, 0);
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	dev_dbg(dev, "[S]%s label=%s gpio=%d\n", __func__, label, *gpio);
-#endif /* CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE */
 	if (rc < 0) {
 		dev_err(dev, "failed to get '%s'\n", label);
 		return rc;
@@ -717,15 +560,7 @@ static int fpc1020_probe(struct platform_device *pdev)
 	if (rc)
 		goto exit;
 
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
 	atomic_set(&fpc1020->wakeup_enabled, 1);
-#else
-	atomic_set(&fpc1020->wakeup_enabled, 0);
-#endif
-
-#ifdef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE
-	fpc1020->irqcounter_enable = 0;
-#endif
 
 	irqf = IRQF_TRIGGER_RISING | IRQF_ONESHOT;
 	if (of_property_read_bool(dev->of_node, "fpc,enable-wakeup")) {
@@ -760,10 +595,6 @@ static int fpc1020_probe(struct platform_device *pdev)
 		dev_info(dev, "Enabling hardware\n");
 		(void)device_prepare(fpc1020, true);
 	}
-
-#ifndef CONFIG_SENSORS_FPRINT_SHARP_CUSTOMIZE // Delete of midpoint potential.
-	rc = hw_reset(fpc1020);
-#endif
 
 	dev_info(dev, "%s: ok\n", __func__);
 

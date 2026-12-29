@@ -1,0 +1,7 @@
+config INPUT_FINGERPRINT_FPC1020
+	tristate "FPC1020 fingerprint sensor platform support"
+	depends on OF && PINCTRL
+	help
+	  This enables the driver which controls the supply, the reset line
+	  and the interrupt of the fingerprint sensors by Fingerprint Cards.
+	  The sensor itself is accessed only from the secure world.
