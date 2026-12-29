@@ -32,28 +32,13 @@
 #include <linux/ioctl.h>
 #include <linux/delay.h>
 #include <linux/poll.h>
-#include <asm/uaccess.h> 
+#include <linux/uaccess.h>
 
 #include "shub_io.h"
 #include "ml630q790.h"
 
-// SHMDS_HUB_0701_01 add S
-#ifdef CONFIG_ANDROID_ENGINEERING
-static int shub_pedo_log = 0;
-module_param(shub_pedo_log, int, 0600);
-#define DBG_PEDO_IO(msg, ...) {                      \
-    if(shub_pedo_log & 0x01)                         \
-        printk("[shub][pedo] " msg, ##__VA_ARGS__);  \
-}
-#define DBG_PEDO_DATA(msg, ...) {                    \
-    if(shub_pedo_log & 0x02)                         \
-        printk("[shub][pedo] " msg, ##__VA_ARGS__);  \
-}
-#else
 #define DBG_PEDO_IO(msg, ...)
 #define DBG_PEDO_DATA(msg, ...)
-#endif
-// SHMDS_HUB_0701_01 add E
 
 #define PEDOM_MAX 1000000
 #define PEDOM_MIN 0
@@ -78,9 +63,6 @@ static struct work_struct sensor_poll_work;
 
 static void shub_sensor_poll_work_func(struct work_struct *work);
 static void shub_set_sensor_poll(int32_t en);
-#if 0  // SHMDS_HUB_0601_01 del S
-static void shub_set_abs_params(void);
-#endif // SHMDS_HUB_0601_01 del E
 static int32_t currentActive;
 
 static struct hrtimer poll_timer;
@@ -89,14 +71,10 @@ extern int32_t setMaxBatchReportLatency(uint32_t sensor, int64_t latency);
 static int32_t shub_probe_pedo(struct platform_device *pfdev);
 static int32_t shub_remove_pedo(struct platform_device *pfdev);
 
-#ifdef CONFIG_OF
     static struct of_device_id shub_of_match_tb_pedo[] = {
         { .compatible = "sharp,shub_pedo" ,},
         {}
     };
-#else
-    #define shub_of_match_tb_pedo NULL
-#endif
 
 static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 {
@@ -109,7 +87,7 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                 printk("error : shub_ioctl(cmd = SHUBIO_PEDO_ACTIVATE)\n");
                 return -EFAULT;
             }
-            DBG_PEDO_IO("ioctl(cmd = Set_Active) : val=%d\n", tmpval); // SHMDS_HUB_0701_01 add
+            DBG_PEDO_IO("ioctl(cmd = Set_Active) : val=%d\n", tmpval);
             mutex_lock(&shub_lock);
             currentActive = shub_get_current_active() & SHUB_ACTIVE_PEDOM;
             if((batch_param.m_Latency != 0) && (currentActive == 0)){
@@ -129,10 +107,10 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
             }else{
                 //set mcu sensor measure
                 ret = shub_activate( SHUB_ACTIVE_PEDOM, tmpval);
-                //set polling start 
+                //set polling start
                 shub_set_sensor_poll(tmpval);
 
-                //batch stop 
+                //batch stop
                 ret = shub_activate_logging(SHUB_ACTIVE_PEDOM_NO_NOTIFY, 0);
                 setMaxBatchReportLatency(SHUB_ACTIVE_PEDOM, 0);
             }
@@ -155,7 +133,7 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                     printk( "error(copy_from_user) : shub_ioctl(cmd = SHUBIO_PEDO_SET_BATCH)\n" );
                     return -EFAULT;
                 }
-                DBG_PEDO_IO("ioctl(cmd = Set_Batch) : flg=%d, Period=%lld, Latency=%lld\n", param.m_Flasg, param.m_PeriodNs, param.m_Latency); // SHMDS_HUB_0701_01 add
+                DBG_PEDO_IO("ioctl(cmd = Set_Batch) : flg=%d, Period=%lld, Latency=%lld\n", param.m_Flasg, param.m_PeriodNs, param.m_Latency);
                 if((param.m_Flasg & 0x01) == 0x01){
                     return 0;
                 }
@@ -171,7 +149,7 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                         batch_param.m_Flasg    = param.m_Flasg;
                         batch_param.m_PeriodNs = param.m_PeriodNs;
                         batch_param.m_Latency  = param.m_Latency;
-                        //disable poll 
+                        //disable poll
                         shub_set_delay(SHUB_ACTIVE_PEDOM, delay);
                         ret = shub_activate( SHUB_ACTIVE_PEDOM, 0);
                         currentActive = shub_get_current_active() & SHUB_ACTIVE_PEDOM;
@@ -241,17 +219,14 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 
         case SHUBIO_PEDO_FLUSH :
             {
-                DBG_PEDO_IO("ioctl(cmd = Flush)\n"); // SHMDS_HUB_0701_01 add
+                DBG_PEDO_IO("ioctl(cmd = Flush)\n");
                 mutex_lock(&shub_lock);
                 if(power_state != 0){
                     shub_logging_flush();
                     setMaxBatchReportLatency(SHUB_ACTIVE_PEDOM, batch_param.m_Latency);
-                    shub_input_sync_init(shub_idev); /* SHMDS_HUB_0602_01 mod */
-// SHMDS_HUB_0309_01 mod S
-//                  input_event(shub_idev, EV_SYN, SYN_REPORT, 2);
-                    shub_input_first_report(shub_idev, 1); /* SHMDS_HUB_0308_01 add */
+                    shub_input_sync_init(shub_idev);
+                    shub_input_first_report(shub_idev, 1);
                     input_event(shub_idev, EV_SYN, SYN_REPORT, (SHUB_INPUT_META_DATA | SHUB_INPUT_PEDO));
-// SHMDS_HUB_0309_01 mod E
                 }else{
                     mutex_unlock(&shub_lock);
                     return -EFAULT;
@@ -266,42 +241,34 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
     return 0;
 }
 
-// SHMDS_HUB_1101_01 add S
 static long shub_ioctl_wrapper(struct file *filp, unsigned int cmd, unsigned long arg)
 {
-    SHUB_DBG_TIME_INIT     /* SHMDS_HUB_1801_01 add */
+    SHUB_DBG_TIME_INIT
     long ret = 0;
 
     shub_qos_start();
-    SHUB_DBG_TIME_START    /* SHMDS_HUB_1801_01 add */
+    SHUB_DBG_TIME_START
     ret =  shub_ioctl(filp, cmd , arg);
-    SHUB_DBG_TIME_END(cmd) /* SHMDS_HUB_1801_01 add */
+    SHUB_DBG_TIME_END(cmd)
     shub_qos_end();
 
     return ret;
 }
-// SHMDS_HUB_1101_01 add E
 
 static void shub_sensor_poll_work_func(struct work_struct *work)
 {
     int32_t data[INDEX_SUM]= {0};
     mutex_lock(&shub_lock);
-    shub_qos_start();    // SHMDS_HUB_1101_01 add
+    shub_qos_start();
     shub_get_sensors_data(SHUB_ACTIVE_PEDOM, data);
-// SHMDS_HUB_0701_01 add S
     DBG_PEDO_DATA("data Step_Cnt=%d\n", data[INDEX_STPS]);
-// SHMDS_HUB_0701_01 add E
-    SHUB_INPUT_VAL_CLEAR(shub_idev, ABS_X, data[INDEX_STPS]); /* SHMDS_HUB_0603_01 add */ /* SHMDS_HUB_0603_02 add */
+    SHUB_INPUT_VAL_CLEAR(shub_idev, ABS_X, data[INDEX_STPS]);
     input_report_abs(shub_idev, ABS_X, data[INDEX_STPS]);
     input_report_abs(shub_idev, ABS_MISC, data[INDEX_TM]);
     input_report_abs(shub_idev, ABS_VOLUME, data[INDEX_TMNS]);
-    shub_input_sync_init(shub_idev); /* SHMDS_HUB_0602_01 mod */
-#if 1  // SHMDS_HUB_0601_01 mod S
+    shub_input_sync_init(shub_idev);
     input_event(shub_idev, EV_SYN, SYN_REPORT, SHUB_INPUT_PEDO);
-#else
-    input_event(shub_idev, EV_SYN, SYN_REPORT, 0);
-#endif
-    shub_qos_end();      // SHMDS_HUB_1101_01 add
+    shub_qos_end();
     mutex_unlock(&shub_lock);
 }
 
@@ -311,13 +278,11 @@ static enum hrtimer_restart shub_sensor_poll(struct hrtimer *tm)
     return HRTIMER_NORESTART;
 }
 
-/* SHMDS_HUB_0304_04 add S */
 void shub_pedo_timer_stop(void)
 {
     shub_set_sensor_poll(0);
     cancel_work_sync(&sensor_poll_work);
 }
-/* SHMDS_HUB_0304_04 add E */
 
 void shub_input_report_stepcnt(int32_t *data)
 {
@@ -325,31 +290,15 @@ void shub_input_report_stepcnt(int32_t *data)
         return;
     }
 
-// SHMDS_HUB_0701_01 add S
     DBG_PEDO_DATA("data Step_Cnt=%d, t(s)=%d, t(ns)=%d\n", data[INDEX_STPS],data[INDEX_TM],data[INDEX_TMNS]);
-// SHMDS_HUB_0701_01 add E
 
-    SHUB_INPUT_VAL_CLEAR(shub_idev, ABS_X, (uint32_t)data[INDEX_STPS]); /* SHMDS_HUB_0603_01 add */ /* SHMDS_HUB_0603_02 add */
+    SHUB_INPUT_VAL_CLEAR(shub_idev, ABS_X, (uint32_t)data[INDEX_STPS]);
     input_report_abs(shub_idev, ABS_X, (uint32_t)data[INDEX_STPS]);
     input_report_abs(shub_idev, ABS_MISC, data[INDEX_TM]);
     input_report_abs(shub_idev, ABS_VOLUME, data[INDEX_TMNS]);
-    shub_input_sync_init(shub_idev); /* SHMDS_HUB_0602_01 mod */
-#if 1  // SHMDS_HUB_0601_01 mod S
+    shub_input_sync_init(shub_idev);
     input_event(shub_idev, EV_SYN, SYN_REPORT, SHUB_INPUT_PEDO);
-#else
-    input_event(shub_idev, EV_SYN, SYN_REPORT, 1);
-#endif // SHMDS_HUB_0601_01 mod E
 }
-
-#if 0  // SHMDS_HUB_0601_01 del S
-static void shub_set_abs_params(void)
-{
-    input_set_abs_params(shub_idev, ABS_MISC, 0, 0xFFFFFFFF, 0, 0);
-    input_set_abs_params(shub_idev, ABS_VOLUME, 0, 0xFFFFFFFF, 0, 0);
-    input_set_abs_params(shub_idev, ABS_X, PEDOM_MIN, PEDOM_MAX, 0, 0);
-    shub_set_param_first(shub_idev); /* SHMDS_HUB_0308_01 add */
-}
-#endif // SHMDS_HUB_0601_01 del E
 
 static void shub_set_sensor_poll(int32_t en)
 {
@@ -359,18 +308,6 @@ static void shub_set_sensor_poll(int32_t en)
     }
 }
 
-// SHMDS_HUB_0701_05 add S
-void shub_sensor_rep_input_pedo(struct seq_file *s)
-{
-    seq_printf(s, "[pedo      ]");
-    seq_printf(s, "power_state=%d, ",power_state);
-    seq_printf(s, "batch_param.m_Flasg=%d, ",batch_param.m_Flasg);
-    seq_printf(s, "batch_param.m_PeriodNs=%lld, ",batch_param.m_PeriodNs);
-    seq_printf(s, "batch_param.m_Latency=%lld\n",batch_param.m_Latency);
-}
-// SHMDS_HUB_0701_05 add E
-
-// SHMDS_HUB_1101_01 mod S
 static struct file_operations shub_fops = {
     .owner   = THIS_MODULE,
     .unlocked_ioctl = shub_ioctl_wrapper,
@@ -378,7 +315,6 @@ static struct file_operations shub_fops = {
     .compat_ioctl   = shub_ioctl_wrapper,
 #endif
 };
-// SHMDS_HUB_1101_01 mod E
 
 static struct miscdevice shub_device = {
     .minor = MISC_DYNAMIC_MINOR,
@@ -390,13 +326,10 @@ static int32_t shub_probe_pedo(struct platform_device *pfdev)
 {
     int32_t ret = 0;
 
-
-    if(!shub_connect_check()){
-        printk(KERN_INFO "shub_stepcnt Connect Error!!\n");
-        ret = -ENODEV;
+    ret = shub_connect_check();
+    if(ret){
         goto out_driver;
     }
-
 
     pdev = platform_device_register_simple(INPUT_DEV_NAME, -1, NULL, 0);
     if (IS_ERR(pdev)) {
@@ -404,32 +337,11 @@ static int32_t shub_probe_pedo(struct platform_device *pfdev)
         goto out_driver;
     }
 
-#if 1  // SHMDS_HUB_0601_01 mod S
     shub_idev = shub_com_allocate_device(SHUB_INPUT_PEDO, &pdev->dev);
     if (!shub_idev) {
         ret = -ENOMEM;
         goto out_device;
     }
-#else
-    shub_idev = input_allocate_device();
-    if (!shub_idev) {
-        ret = -ENOMEM;
-        goto out_device;
-    }
-
-    shub_idev->name = INPUT_DEV_NAME;
-    shub_idev->phys = INPUT_DEV_PHYS;
-    shub_idev->id.bustype = BUS_HOST;
-    shub_idev->dev.parent = &pdev->dev;
-    shub_idev->evbit[0] = BIT_MASK(EV_ABS);
-
-    shub_set_abs_params();
-    input_set_events_per_packet(shub_idev, SHUB_EVENTS_PER_PACKET);
-
-    ret = input_register_device(shub_idev);
-    if (ret)
-        goto out_idev;
-#endif // SHMDS_HUB_0601_01 mod E
 
     ret = misc_register(&shub_device);
     if (ret) {
@@ -442,10 +354,6 @@ static int32_t shub_probe_pedo(struct platform_device *pfdev)
     return 0;
 
 exit_misc_device_register_failed:
-#if 0  // SHMDS_HUB_0601_01 del S
-out_idev:
-    input_free_device(shub_idev);
-#endif // SHMDS_HUB_0601_01 del E
 out_device:
     platform_device_unregister(pdev);
 out_driver:
@@ -455,12 +363,7 @@ out_driver:
 static int32_t shub_remove_pedo(struct platform_device *pfdev)
 {
     misc_deregister(&shub_device);
-#if 1  // SHMDS_HUB_0601_01 mod S
     shub_com_unregister_device(SHUB_INPUT_PEDO);
-#else
-    input_unregister_device(shub_idev);
-    input_free_device(shub_idev);
-#endif // SHMDS_HUB_0601_01 mod E
     platform_device_unregister(pdev);
 
     cancel_work_sync(&sensor_poll_work);
@@ -477,22 +380,19 @@ static struct platform_driver shub_pedo_driver = {
     },
 };
 
-int shub_pedo_init(void)          /* SHMDS_HUB_3701_01 mod */
+int shub_pedo_init(void)
 {
     int ret;
-    
+
     ret = platform_driver_register(&shub_pedo_driver);
 
     return ret;
 }
 
-void shub_pedo_exit(void)         /* SHMDS_HUB_3701_01 mod */
+void shub_pedo_exit(void)
 {
     platform_driver_unregister(&shub_pedo_driver);
 }
-
-// late_initcall(shub_pedo_init); /* SHMDS_HUB_3701_01 del */
-// module_exit(shub_pedo_exit);   /* SHMDS_HUB_3701_01 del */
 
 MODULE_DESCRIPTION("SensorHub Input Device (StepCounter)");
 MODULE_AUTHOR("LAPIS SEMICOMDUCTOR");

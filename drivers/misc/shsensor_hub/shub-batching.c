@@ -21,8 +21,8 @@
 #include <linux/module.h>
 #include <linux/moduleparam.h>
 
-#include <asm/uaccess.h> 
-#include <asm/div64.h> 
+#include <linux/uaccess.h>
+#include <asm/div64.h>
 #include <linux/fs.h>
 #include "shub_io.h"
 #include "ml630q790.h"
@@ -42,7 +42,6 @@ static struct{
     int64_t  latency;
 } shub_batching_info[SHUB_BATCHING_SENSOR_MAX];
 
-
 static int64_t curLatency = LLONG_MAX;
 static int status = SENSOR_BATCHING_STOP;
 static struct work_struct batching_proc_work;
@@ -59,12 +58,10 @@ static int addBatchingInfo(uint32_t sensor, int64_t latency)
     for(i = 0;i < SHUB_BATCHING_SENSOR_MAX;i++){
         if(shub_batching_info[i].sensor == 0){
             if(pos_blank == -1){
-                //printk("shub batching: addBatchingInfo() blank pos = %d\n", i);
                 pos_blank = i;
             }
         }else{
             if(shub_batching_info[i].sensor == sensor){
-                //printk("shub batching: addBatchingInfo() sensor(0x%x) pos = %d\n", sensor, i);
                 pos = i;
             }
         }
@@ -74,17 +71,14 @@ static int addBatchingInfo(uint32_t sensor, int64_t latency)
         if(pos_blank != -1){
             pos = pos_blank;
         }else{
-            //printk("shub batching: addBatchingInfo() buffer over flow\n");
             return 0;
         }
     }
 
     if(latency > 0){
-        //printk("shub batching: addBatchingInfo() set enable latency\n");
         shub_batching_info[pos].sensor   = sensor;
         shub_batching_info[pos].latency  = latency;
     }else{
-        //printk("shub batching: addBatchingInfo() clear latency\n");
         shub_batching_info[pos].sensor   = 0;
         shub_batching_info[pos].latency  = 0;
     }
@@ -114,8 +108,7 @@ EXPORT_SYMBOL(initBatchingProc);
 
 int32_t startBatchingProc(void)
 {
-    //printk("shub batching: start (status=%s)\n", 
-    //		(status == SENSOR_BATCHING_RUN)? "SENSOR_BATCHING_RUN" : "SENSOR_BATCHING_STOP" );
+    //printk("shub batching: start (status=%s)\n",
     if(status != SENSOR_BATCHING_RUN){
         status = SENSOR_BATCHING_RUN;
         hrtimer_cancel(&batch_timer);
@@ -127,8 +120,7 @@ EXPORT_SYMBOL(startBatchingProc);
 
 int32_t stopBatchingProc(void)
 {
-    //printk("shub batching: stop (status=%s)\n", 
-    //		(status == SENSOR_BATCHING_RUN)? "SENSOR_BATCHING_RUN" : "SENSOR_BATCHING_STOP" );
+    //printk("shub batching: stop (status=%s)\n",
     if(status != SENSOR_BATCHING_STOP){
         status = SENSOR_BATCHING_STOP;
         hrtimer_cancel(&batch_timer);
@@ -159,7 +151,6 @@ int32_t setMaxBatchReportLatency(uint32_t sensor, int64_t latency)
 {
     int ret;
     ret = addBatchingInfo(sensor, latency);
-    //printk("shub batching: setMaxBatchReportLatency(0x%08x: %lld ns) ret=%d\n", sensor, latency, ret);
     if(ret == 0){
         stopBatchingProc();
     }else if(status == SENSOR_BATCHING_STOP){
@@ -184,8 +175,7 @@ static enum hrtimer_restart batch_poll(struct hrtimer *tm)
 
 static void batching_proc_work_function(struct work_struct *work)
 {
-    //printk("shub batching: flush\n");
-    shub_qos_start();    // SHMDS_HUB_1101_01 add
+    shub_qos_start();
     shub_logging_flush();
-    shub_qos_end();      // SHMDS_HUB_1101_01 add
+    shub_qos_end();
 }

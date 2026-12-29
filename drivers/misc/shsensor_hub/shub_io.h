@@ -1,5 +1,5 @@
 /*
- *  shub_io.h - Linux kernel modules for interface of Sensor Hub 
+ *  shub_io.h - Linux kernel modules for interface of Sensor Hub
  *
  *  Copyright (C) 2014 LAPIS SEMICONDUCTOR CO., LTD.
  *
@@ -27,15 +27,8 @@
 #ifndef ___SHUB_IO_H_INCLUDED
 #define ___SHUB_IO_H_INCLUDED
 
-#ifdef NO_LINUX
-typedef int bool;
-#include <stdint.h>
-#define true 1
-#define false 0
-#else
 #include <linux/ioctl.h>
 #include <stdbool.h>
-#endif
 
 typedef struct {
   uint8_t m_flag;
@@ -43,14 +36,12 @@ typedef struct {
 }IoCtlAccSetFirmwareVersion;
 
 typedef struct {
-// SHMDS_HUB_0305_01 mod S
   union {
     uint8_t *m_cData;
     uint32_t m_cDataAddr;
     uint64_t m_cDataDummy;
   } u;
-// SHMDS_HUB_0305_01 mod E
-  uint32_t m_sCmdErrRes;   /* SHMDS_HUB_0322_01 add */
+  uint32_t m_sCmdErrRes;
   uint32_t m_nLen;
   bool     m_bBoot;
 }IoCtlAccSetFirmwareData;
@@ -93,7 +84,6 @@ typedef struct {
   uint8_t  m_ucAddr;
   uint8_t  m_ucData;
 }IoCtlAccessSensor;
-
 
 #define SHUBIO   0xAF
 
@@ -180,44 +170,31 @@ typedef struct {
 #define SHUBIO_RVECT_FLUSH          _IOW(SHUBIO , 123 , int)
 
 #define SHUBIO_PEDO_ACTIVATE        _IOW(SHUBIO , 130 , int)
-//#define SHUBIO_PEDO_SET_FREQ        _IOW(SHUBIO , 131 , int)
 #define SHUBIO_PEDO_SET_BATCH       _IOW(SHUBIO , 132 , int)
 #define SHUBIO_PEDO_FLUSH           _IOW(SHUBIO , 133 , int)
 
 #define SHUBIO_PEDODET_ACTIVATE     _IOW(SHUBIO , 140 , int)
-//#define SHUBIO_PEDODET_SET_FREQ     _IOW(SHUBIO , 141 , int)
 #define SHUBIO_PEDODET_SET_BATCH    _IOW(SHUBIO , 142 , int)
 #define SHUBIO_PEDODET_FLUSH        _IOW(SHUBIO , 143 , int)
 
 #define SHUBIO_SIGNIFICANT_ACTIVATE _IOW(SHUBIO , 150 , int)
 
-// SHMDS_HUB_0304_01 add S
 #define SHUBIO_MCU_SET_OPENINFO     _IOW(SHUBIO , 160 , int)
 #define SHUBIO_MCU_GET_OPENINFO     _IOW(SHUBIO , 161 , int)
-// SHMDS_HUB_0304_01 add E
 
-/* SHMDS_HUB_0120_01 add S */
 #define SHUBIO_BARO_ACTIVATE        _IOW(SHUBIO , 170 , int)
 #define SHUBIO_BARO_SET_FREQ        _IOW(SHUBIO , 171 , int)
 #define SHUBIO_BARO_SET_BATCH       _IOW(SHUBIO , 172 , int)
 #define SHUBIO_BARO_FLUSH           _IOW(SHUBIO , 173 , int)
 #define SHUBIO_BARO_SET_OFFSET      _IOW(SHUBIO , 174 , int)
 #define SHUBIO_BARO_GET_OFFSET      _IOW(SHUBIO , 175 , int)
-/* SHMDS_HUB_0120_01 add E */
 
-#define SHUBIO_DEVORI_ACTIVATE      _IOW(SHUBIO , 180 , int)    /* SHMDS_HUB_0132_01 add */
+#define SHUBIO_DEVORI_ACTIVATE      _IOW(SHUBIO , 180 , int)
 
 #define SHUBIO_YAS533_SET_HW_OFFSET  _IOW(SHUBIO , 10000 , int)
 #define SHUBIO_YAS533_GET_HW_OFFSET  _IOW(SHUBIO , 10001 , int)
 #define SHUBIO_FUSION_GET_STATUS     _IOW(SHUBIO , 20000 , int)
 #define SHUBIO_FUSION_SET_STAUTS     _IOW(SHUBIO , 20001 , int)
-
-
-/* SHMDS_HUB_0103_01 add S */
-//struct IoCtlDiagSetRef{
-//  unsigned char addr;
-//  unsigned char reg;
-//};
 
 struct IoctlDiagRes{
   int  rtn;
@@ -226,7 +203,7 @@ struct IoctlDiagRes{
   uint8_t data;
   int16_t accGyroData[3];
   int32_t magData[3];
-  int32_t baroData[2];  /* SHMDS_HUB_0120_01 add */
+  int32_t baroData[2];
 };
 
 struct IoctlDiagMagCalData{
@@ -248,7 +225,6 @@ struct IoctlDiagCmdReq {
   uint8_t  m_buf[512];
 };
 
-/* SHMDS_HUB_0103_06 add S */
 struct IoctlDiagAccCalibration{
   int32_t AccCal[3];
 };
@@ -256,9 +232,7 @@ struct IoctlDiagAccCalibration{
 struct IoctlDiagMagCalibration{
   int32_t  MagCal[9];
 };
-/* SHMDS_HUB_0103_06 add E */
 
-//#define SHUB_DIAG_SET_REF_REG       _IOW(SHUBIO,1000, struct IoCtlDiagSetRef)
 #define SHUB_DIAG_GET_REG           _IOWR(SHUBIO,1001,struct IoctlDiagRes)
 #define SHUB_DIAG_SET_REG           _IOWR(SHUBIO,1002,struct IoctlDiagRes)
 #define SHUB_DIAG_MES_GYRO          _IOR(SHUBIO,1003, struct IoctlDiagRes)
@@ -277,30 +251,20 @@ struct IoctlDiagMagCalibration{
 #define SHUB_DIAG_MES_ONLY_ACC      _IOR(SHUBIO,1017, struct IoctlDiagRes)
 #define SHUB_DIAG_CMD_WRITE         _IOWR(SHUBIO,1018, struct IoctlDiagCmdReq)
 #define SHUB_DIAG_CMD_READ          _IOWR(SHUBIO,1019, struct IoctlDiagCmdReq)
-/* SHMDS_HUB_0103_06 add S */
 #define SHUB_DIAG_ACC_SET_CAL       _IOR(SHUBIO,1020, struct IoctlDiagAccCalibration)
 #define SHUB_DIAG_MAG_SET_CAL       _IOR(SHUBIO,1021, struct IoctlDiagMagCalibration)
-/* SHMDS_HUB_0103_06 add E */
-/* SHMDS_HUB_0103_01 add E */
-/* SHMDS_HUB_0103_14 add S */
 #define SHUB_DIAG_MES_ACC_SELF_TEST    _IOR(SHUBIO, 1022, struct IoctlDiagRes)
 #define SHUB_DIAG_MES_GYRO_SELF_TEST   _IOR(SHUBIO, 1023, struct IoctlDiagRes)
-/* SHMDS_HUB_0103_14 add E */
-/* SHMDS_HUB_0120_01 add S */
 #define SHUB_DIAG_MES_BARO          _IOR(SHUBIO,1024, struct IoctlDiagRes)
 #define SHUB_DIAG_MES_BARO_CONT     _IOR(SHUBIO,1025, struct IoctlDiagRes)
 #define SHUB_DIAG_MES_ONLY_BARO     _IOR(SHUBIO,1026, struct IoctlDiagRes)
 #define SHUB_DIAG_SLAVE_WRITE       _IOWR(SHUBIO, 1034, struct IoctlDiagRes)
 #define SHUB_DIAG_SLAVE_READ        _IOWR(SHUBIO, 1035, struct IoctlDiagRes)
-/* SHMDS_HUB_0120_01 add E */
-#define SHUB_DIAG_MES_BARO_HWTEST     _IOR(SHUBIO,1036, struct IoctlDiagRes)   /* SHMDS_HUB_0120_05 add */
-/* SHMDS_HUB_0330_01 add S */
+#define SHUB_DIAG_MES_BARO_HWTEST     _IOR(SHUBIO,1036, struct IoctlDiagRes)
 #define SHUB_DIAG_STOP_GYRO         _IOR(SHUBIO,1040, struct IoctlDiagRes)
 #define SHUB_DIAG_STOP_ACC          _IOR(SHUBIO,1041, struct IoctlDiagRes)
 #define SHUB_DIAG_STOP_BARO         _IOR(SHUBIO,1042, struct IoctlDiagRes)
-/* SHMDS_HUB_0330_01 add E */
 
-/* SHMDS_HUB_0201_01 add S */
 struct IoctlExifData{
     int rtn;
     int enable;
@@ -312,5 +276,4 @@ struct IoctlExifData{
 #define SHUB_EXIF_SET_SHEX_ACC_DELAY    _IOWR(SHUBIO,1101, struct IoctlExifData)
 #define SHUB_EXIF_GET_SHEX_ACC_DELAY    _IOR(SHUBIO,1102, struct IoctlExifData)
 #define SHUB_EXIF_GET_ADTECT_DATA       _IOR(SHUBIO,1103, struct IoctlExifData)
-/* SHMDS_HUB_0201_01 add E */
 #endif

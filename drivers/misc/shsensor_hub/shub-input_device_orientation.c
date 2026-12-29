@@ -32,26 +32,13 @@
 #include <linux/ioctl.h>
 #include <linux/delay.h>
 #include <linux/poll.h>
-#include <asm/uaccess.h> 
+#include <linux/uaccess.h>
 
 #include "shub_io.h"
 #include "ml630q790.h"
 
-#ifdef CONFIG_ANDROID_ENGINEERING
-static int shub_devori_log = 0;
-module_param(shub_devori_log, int, 0600);
-#define DBG_DEVORI_IO(msg, ...) {                      \
-    if(shub_devori_log & 0x01)                         \
-        printk("[shub][devori] " msg, ##__VA_ARGS__);  \
-}
-#define DBG_DEVORI_DATA(msg, ...) {                    \
-    if(shub_devori_log & 0x02)                         \
-        printk("[shub][devori] " msg, ##__VA_ARGS__);  \
-}
-#else
 #define DBG_DEVORI_IO(msg, ...)
 #define DBG_DEVORI_DATA(msg, ...)
-#endif
 
 #define INPUT_DEV_NAME "shub_devori"
 #define INPUT_DEV_PHYS "shub_devori/input0"
@@ -76,21 +63,17 @@ static struct input_dev *shub_idev;
 static int32_t shub_probe_devori(struct platform_device *pfdev);
 static int32_t shub_remove_devori(struct platform_device *pfdev);
 
-#ifdef CONFIG_OF
     static struct of_device_id shub_of_match_tb_devori[] = {
         { .compatible = "sharp,shub_dev_orien" ,},
         {}
     };
-#else
-    #define shub_of_match_tb_devori NULL
-#endif
 
 static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 {
     void __user *argp = (void __user *)arg;
     int32_t ret = -1, tmpval = 0;
     IoCtlParam param;
-    
+
     switch (cmd) {
     case SHUBIO_DEVORI_ACTIVATE:
         ret = copy_from_user(&tmpval, argp, sizeof(tmpval));
@@ -99,12 +82,12 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
             return -EFAULT;
         }
         DBG_DEVORI_IO("ioctl(cmd = Set_Active) : val=%d\n", tmpval);
-        
+
         if(power_state == tmpval) {
             DBG_DEVORI_IO("ioctl(cmd = Set_Active) : no chenge stat");
             return 0;
         }
-        
+
         mutex_lock(&shub_lock);
         memset(&param, 0, sizeof(IoCtlParam));
         param.m_iType = APP_DEVORI_ENABLE;
@@ -148,7 +131,7 @@ static long shub_ioctl_wrapper(struct file *filp, unsigned int cmd, unsigned lon
 {
     SHUB_DBG_TIME_INIT
     long ret = 0;
-    
+
     shub_qos_start();
     SHUB_DBG_TIME_START
     ret = shub_ioctl(filp, cmd , arg);
@@ -161,14 +144,14 @@ void shub_input_report_devoriect(int32_t *data)
 {
     int32_t val = 0;
     int32_t d1, d2;
-    
+
     if(data == NULL) {
         return;
     }
-    
+
     d1 = data[INDEX_D1];
     d2 = data[INDEX_D2];
-    
+
     if((d1 == 2) && (d2 == 1)) {
         val = 0;
     }else if((d1 == 1) && (d2 == 1)) {
@@ -178,9 +161,9 @@ void shub_input_report_devoriect(int32_t *data)
     }else if((d1 == 1) && (d2 == 2)) {
         val = 3;
     }
-    
+
     DBG_DEVORI_DATA("data d=%d, t(s)=%d, t(ns)=%d\n", val, data[INDEX_TM],data[INDEX_TMNS]);
-    
+
     SHUB_INPUT_VAL_CLEAR(shub_idev, ABS_Y, val);
     input_report_abs(shub_idev, ABS_Y, val);
     input_report_abs(shub_idev, ABS_RY, data[INDEX_TM]);
@@ -206,10 +189,9 @@ static struct miscdevice shub_device = {
 static int32_t shub_probe_devori(struct platform_device *pfdev)
 {
     int32_t ret = 0;
-    
-    if(!shub_connect_check()){
-        printk(KERN_INFO "Device Orientation Connect Error!!\n");
-        ret = -ENODEV;
+
+    ret = shub_connect_check();
+    if(ret){
         goto out_driver;
     }
     pdev = platform_device_register_simple(INPUT_DEV_NAME, -1, NULL, 0);
@@ -228,7 +210,7 @@ static int32_t shub_probe_devori(struct platform_device *pfdev)
         goto exit_misc_device_register_failed;
     }
     return 0;
-    
+
 exit_misc_device_register_failed:
 out_device:
     platform_device_unregister(pdev);
@@ -241,7 +223,7 @@ static int32_t shub_remove_devori(struct platform_device *pfdev)
     misc_deregister(&shub_device);
     shub_com_unregister_device(SHUB_INPUT_DEVICE_ORI);
     platform_device_unregister(pdev);
-    
+
     return 0;
 }
 
@@ -255,20 +237,17 @@ static struct platform_driver shub_devori_driver = {
     },
 };
 
-int shub_devori_init(void)          /* SHMDS_HUB_3701_01 mod */
+int shub_devori_init(void)
 {
     int32_t ret = 0;
     ret = platform_driver_register(&shub_devori_driver);
     return ret;
 }
 
-void shub_devori_exit(void)         /* SHMDS_HUB_3701_01 mod */
+void shub_devori_exit(void)
 {
     platform_driver_unregister(&shub_devori_driver);
 }
-
-// late_initcall(shub_devori_init); /* SHMDS_HUB_3701_01 del */
-// module_exit(shub_devori_exit);   /* SHMDS_HUB_3701_01 del */
 
 MODULE_DESCRIPTION("SensorHub Input Device (Device Orientation)");
 MODULE_AUTHOR("LAPIS SEMICOMDUCTOR");

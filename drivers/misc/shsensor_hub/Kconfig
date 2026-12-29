@@ -1,0 +1,8 @@
+config SHUB_ML630Q790
+	bool "LAPIS Semiconductor ML630Q790 sensor hub"
+	depends on SPI && OF && GPIOLIB && PINCTRL && INPUT
+	select INPUT_POLLDEV
+	help
+	  This enables the driver of the sensor hub on Sharp devices, which
+	  handles the accelerometer, the gyroscope, the magnetometer and the
+	  sensors calculated from them.

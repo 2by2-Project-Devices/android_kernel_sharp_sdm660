@@ -32,31 +32,16 @@
 #include <linux/ioctl.h>
 #include <linux/delay.h>
 #include <linux/poll.h>
-#include <asm/uaccess.h> 
+#include <linux/uaccess.h>
 
 #include "shub_io.h"
 #include "ml630q790.h"
 
-// SHMDS_HUB_0701_01 add S
-#ifdef CONFIG_ANDROID_ENGINEERING
-static int shub_acc_log = 0;
-module_param(shub_acc_log, int, 0600);
-#define DBG_ACC_IO(msg, ...) {                      \
-    if(shub_acc_log & 0x01)                         \
-        printk("[shub][acc] " msg, ##__VA_ARGS__);  \
-}
-#define DBG_ACC_DATA(msg, ...) {                    \
-    if(shub_acc_log & 0x02)                         \
-        printk("[shub][acc] " msg, ##__VA_ARGS__);  \
-}
-#else
 #define DBG_ACC_IO(msg, ...)
 #define DBG_ACC_DATA(msg, ...)
-#endif
-// SHMDS_HUB_0701_01 add E
 
-#define ACC_MAX    ACC_CMN_MAX  /* SHMDS_HUB_0604_01 mod */
-#define ACC_MIN    ACC_CMN_MIN  /* SHMDS_HUB_0604_01 mod */
+#define ACC_MAX    ACC_CMN_MAX
+#define ACC_MIN    ACC_CMN_MIN
 #define INDEX_X            0
 #define INDEX_Y            1
 #define INDEX_Z            2
@@ -82,9 +67,9 @@ static void shub_set_sensor_poll(int32_t en);
 static void shub_set_abs_params(void);
 static int32_t currentActive;
 
-static int32_t input_acc[INDEX_SUM]= {0}; /* SHMDS_HUB_0321_01 add */
-static bool input_flg = false; /* SHMDS_HUB_0321_01 add */
-static bool suspend_flush_flg = false; /* SHMDS_HUB_0311_04 add */
+static int32_t input_acc[INDEX_SUM]= {0};
+static bool input_flg = false;
+static bool suspend_flush_flg = false;
 
 static struct hrtimer poll_timer;
 extern int32_t setMaxBatchReportLatency(uint32_t sensor, int64_t latency);
@@ -92,20 +77,16 @@ extern int32_t setMaxBatchReportLatency(uint32_t sensor, int64_t latency);
 static int32_t shub_probe_acc(struct platform_device *pdev);
 static int32_t shub_remove_acc(struct platform_device *pdev);
 
-#ifdef CONFIG_OF
     static struct of_device_id shub_of_match_tb_acc[] = {
         { .compatible = "sharp,shub_acc" ,},
         {}
     };
-#else
-    #define shub_of_match_tb_acc NULL
-#endif
 
 static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 {
     void __user *argp = (void __user *)arg;
     int32_t ret = -1, tmpval = 0;
-    int32_t xyz[INDEX_SUM]= {0}; /* SHMDS_HUB_0311_03 add */
+    int32_t xyz[INDEX_SUM]= {0};
     switch (cmd) {
         case SHUBIO_SET_ACC_ACTIVATE:
             ret = copy_from_user(&tmpval, argp, sizeof(tmpval));
@@ -113,7 +94,7 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                 printk("error : shub_ioctl(cmd = SHUBIO_SET_ACC_ACTIVATE)\n");
                 return -EFAULT;
             }
-            DBG_ACC_IO("ioctl(cmd = Set_Active) : val=%d\n", tmpval); // SHMDS_HUB_0701_01 add
+            DBG_ACC_IO("ioctl(cmd = Set_Active) : val=%d\n", tmpval);
             mutex_lock(&shub_lock);
             currentActive = shub_get_current_active() & SHUB_ACTIVE_SENSOR;
             if((batch_param.m_Latency != 0) && (currentActive == 0)){
@@ -130,16 +111,16 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                     ret = shub_activate_logging(SHUB_ACTIVE_SENSOR, 0);
                     setMaxBatchReportLatency(SHUB_ACTIVE_SENSOR, 0);
                 }
-                //set polling stop 
+                //set polling stop
                 shub_set_sensor_poll(0);
             }else{
                 //set mcu sensor measure
                 ret = shub_activate( SHUB_ACTIVE_SENSOR, tmpval);
                 currentActive = shub_get_current_active() & SHUB_ACTIVE_SENSOR;
-                //set polling start 
+                //set polling start
                 shub_set_sensor_poll(tmpval);
 
-                //batch stop 
+                //batch stop
                 ret = shub_activate_logging(SHUB_ACTIVE_SENSOR, 0);
                 setMaxBatchReportLatency(SHUB_ACTIVE_SENSOR, 0);
             }
@@ -159,7 +140,7 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                     printk( "error : shub_ioctl(cmd = SHUBIO_SET_DELAY)\n" );
                     return -EFAULT;
                 }
-                DBG_ACC_IO("ioctl(cmd = Set_Delay) : delay=%d\n", tmpval); // SHMDS_HUB_0701_01 add
+                DBG_ACC_IO("ioctl(cmd = Set_Delay) : delay=%d\n", tmpval);
                 mutex_lock(&shub_lock);
                 delay = tmpval;
                 delay = (delay > SHUB_TIMER_MAX) ? SHUB_TIMER_MAX : delay;
@@ -180,7 +161,7 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                     printk( "error(copy_from_user) : shub_ioctl(cmd = SHUBIO_ACC_SET_BATCH)\n" );
                     return -EFAULT;
                 }
-                DBG_ACC_IO("ioctl(cmd = Set_Batch) : flg=%d, Period=%lld, Latency=%lld\n", param.m_Flasg, param.m_PeriodNs, param.m_Latency); // SHMDS_HUB_0701_01 add
+                DBG_ACC_IO("ioctl(cmd = Set_Batch) : flg=%d, Period=%lld, Latency=%lld\n", param.m_Flasg, param.m_PeriodNs, param.m_Latency);
                 if((param.m_Flasg & 0x01) == 0x01){
                     return 0;
                 }
@@ -197,7 +178,7 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                         batch_param.m_PeriodNs = param.m_PeriodNs;
                         batch_param.m_Latency  = param.m_Latency;
 
-                        //pause poll 
+                        //pause poll
                         currentActive = 0;
                         shub_set_sensor_poll(0);
 
@@ -206,10 +187,10 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                         ret = shub_activate_logging(SHUB_ACTIVE_SENSOR, 1);
                         if(ret == -1){
                             mutex_unlock(&shub_lock);
-                            return -EFAULT;                   
+                            return -EFAULT;
                         }
 
-                        //disable poll 
+                        //disable poll
                         ret = shub_activate( SHUB_ACTIVE_SENSOR, 0);
                         if(ret == -1){
                             mutex_unlock(&shub_lock);
@@ -274,15 +255,13 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 
         case SHUBIO_ACC_FLUSH :
             {
-                DBG_ACC_IO("ioctl(cmd = Flush)\n"); // SHMDS_HUB_0701_01 add
+                DBG_ACC_IO("ioctl(cmd = Flush)\n");
                 mutex_lock(&shub_lock);
                 if(power_state != 0){
-/* SHMDS_HUB_0311_03 mod S */
                     if(batch_param.m_Latency > 0){
                         shub_logging_flush();
                         setMaxBatchReportLatency(SHUB_ACTIVE_SENSOR, batch_param.m_Latency);
                     }else{
-/* SHMDS_HUB_0311_04 mod S */
                         if(suspend_flush_flg){
                             shub_get_sensors_data(SHUB_ACTIVE_SENSOR, xyz);
                             shub_input_report_acc(xyz);
@@ -290,15 +269,10 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                         }else{
                             DBG_ACC_DATA("ioctl(Flush) not report\n");
                         }
-/* SHMDS_HUB_0311_04 mod E */
                     }
-/* SHMDS_HUB_0311_03 mod E */
-                    shub_input_sync_init(shub_idev); /* SHMDS_HUB_0602_01 mod */
-// SHMDS_HUB_0309_01 mod S
-//                  input_event(shub_idev, EV_SYN, SYN_REPORT, 2);
-                    shub_input_first_report(shub_idev, 1);             /* SHMDS_HUB_0308_01 add */
+                    shub_input_sync_init(shub_idev);
+                    shub_input_first_report(shub_idev, 1);
                     input_event(shub_idev, EV_SYN, SYN_REPORT, SHUB_INPUT_META_DATA);
-// SHMDS_HUB_0309_01 mod E
                 }else{
                     mutex_unlock(&shub_lock);
                     return -EFAULT;
@@ -317,7 +291,7 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                     printk( "error(copy_from_user) : shub_ioctl(cmd = SHUBIO_ACC_SET_OFFSET)\n" );
                     return -EFAULT;
                 }
-                DBG_ACC_IO("ioctl(cmd = Set_Offset) : x=%x, y=%x, z=%x\n", ioc.m_iOffset[0], ioc.m_iOffset[1], ioc.m_iOffset[2]); // SHMDS_HUB_0701_01 add
+                DBG_ACC_IO("ioctl(cmd = Set_Offset) : x=%x, y=%x, z=%x\n", ioc.m_iOffset[0], ioc.m_iOffset[1], ioc.m_iOffset[2]);
                 shub_set_acc_offset(ioc.m_iOffset);
             }
             break;
@@ -326,7 +300,7 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
             {
                 IoCtlSetOffset ioc;
                 shub_get_acc_offset(ioc.m_iOffset);
-                DBG_ACC_IO("ioctl(cmd = Get_Offset) : x=%x, y=%x, z=%x\n", ioc.m_iOffset[0], ioc.m_iOffset[1], ioc.m_iOffset[2]); // SHMDS_HUB_0701_01 add
+                DBG_ACC_IO("ioctl(cmd = Get_Offset) : x=%x, y=%x, z=%x\n", ioc.m_iOffset[0], ioc.m_iOffset[1], ioc.m_iOffset[2]);
                 ret = copy_to_user(argp, &ioc, sizeof(IoCtlSetOffset));
                 if (ret) {
                     printk( "error(copy_from_user) : shub_ioctl(cmd = SHUBIO_ACC_GET_OFFSET )\n" );
@@ -345,7 +319,7 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
                     printk( "error(copy_from_user) : shub_ioctl(cmd = SHUBIO_ACC_SET_OFFSET)\n" );
                     return -EFAULT;
                 }
-                DBG_ACC_IO("ioctl(cmd = Set_Position) : type=%d\n", ioc.m_iType); // SHMDS_HUB_0701_01 add
+                DBG_ACC_IO("ioctl(cmd = Set_Position) : type=%d\n", ioc.m_iType);
                 shub_set_acc_position(ioc.m_iType);
             }
             break;
@@ -356,22 +330,19 @@ static long shub_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
     return 0;
 }
 
-// SHMDS_HUB_1101_01 add S
 static long shub_ioctl_wrapper(struct file *filp, unsigned int cmd, unsigned long arg)
 {
-    SHUB_DBG_TIME_INIT     /* SHMDS_HUB_1801_01 add */
+    SHUB_DBG_TIME_INIT
     long ret = 0;
 
     shub_qos_start();
-    SHUB_DBG_TIME_START    /* SHMDS_HUB_1801_01 add */
+    SHUB_DBG_TIME_START
     ret = shub_ioctl(filp, cmd , arg);
-    SHUB_DBG_TIME_END(cmd) /* SHMDS_HUB_1801_01 add */
+    SHUB_DBG_TIME_END(cmd)
     shub_qos_end();
 
     return ret;
 }
-// SHMDS_HUB_1101_01 add E
-/* SHMDS_HUB_0321_01 add S */
 static struct timespec shub_local_ts;
 static struct timespec shub_get_timestamp(void)
 {
@@ -380,22 +351,18 @@ static struct timespec shub_get_timestamp(void)
     monotonic_to_bootbased(&ts);
     return ts;
 }
-/* SHMDS_HUB_0321_01 add E */
 static void shub_sensor_poll_work_func(struct work_struct *work)
 {
     int32_t xyz[INDEX_SUM]= {0};
     if(currentActive != 0){
         mutex_lock(&shub_lock);
-        shub_qos_start();    // SHMDS_HUB_1101_01 add
+        shub_qos_start();
         shub_get_sensors_data(SHUB_ACTIVE_SENSOR, xyz);
-/* SHMDS_HUB_0321_01 add S */
         input_acc[0] = xyz[0];
         input_acc[1] = xyz[1];
         input_acc[2] = xyz[2];
-//      shub_input_report_acc(xyz);
         input_flg = true;
-/* SHMDS_HUB_0321_01 add E */
-        shub_qos_end();      // SHMDS_HUB_1101_01 add
+        shub_qos_end();
         mutex_unlock(&shub_lock);
     }
 }
@@ -403,17 +370,15 @@ static void shub_sensor_poll_work_func(struct work_struct *work)
 static enum hrtimer_restart shub_sensor_poll(struct hrtimer *tm)
 {
     schedule_work(&sensor_poll_work);
-/* SHMDS_HUB_0321_01 add S */
 	shub_local_ts = shub_get_timestamp();
     if(input_flg){
 		input_acc[3] = shub_local_ts.tv_sec;
         input_acc[4] = shub_local_ts.tv_nsec;
         shub_input_report_acc(input_acc);
-        suspend_flush_flg = false;    /* SHMDS_HUB_0311_04 add */
+        suspend_flush_flg = false;
     }else{
 		DBG_ACC_DATA("not report\n");
 	}
-/* SHMDS_HUB_0321_01 add E */
     hrtimer_forward_now(&poll_timer, ns_to_ktime((int64_t)delay * NSEC_PER_MSEC));
     return HRTIMER_RESTART;
 }
@@ -430,7 +395,7 @@ void shub_resume_acc(void)
 {
     if(currentActive != 0){
         shub_set_sensor_poll(1);
-        suspend_flush_flg = true;    /* SHMDS_HUB_0311_04 add */
+        suspend_flush_flg = true;
     }
 }
 
@@ -444,17 +409,15 @@ void shub_input_report_acc(int32_t *data)
     data[INDEX_Y] = shub_adjust_value(ACC_MIN, ACC_MAX,data[INDEX_Y]);
     data[INDEX_Z] = shub_adjust_value(ACC_MIN, ACC_MAX,data[INDEX_Z]);
 
-// SHMDS_HUB_0701_01 add S
     DBG_ACC_DATA("data X=%d, Y=%d, Z=%d, t(s)=%d, t(ns)=%d\n", data[INDEX_X],data[INDEX_Y],data[INDEX_Z],data[INDEX_TM],data[INDEX_TMNS]);
-// SHMDS_HUB_0701_01 add E
 
-    SHUB_INPUT_VAL_CLEAR(shub_idev, ABS_X,data[INDEX_X]); /* SHMDS_HUB_0603_01 add */ /* SHMDS_HUB_0603_02 add */
+    SHUB_INPUT_VAL_CLEAR(shub_idev, ABS_X,data[INDEX_X]);
     input_report_abs(shub_idev, ABS_X, data[INDEX_X]);
     input_report_abs(shub_idev, ABS_Y, data[INDEX_Y]);
     input_report_abs(shub_idev, ABS_Z, data[INDEX_Z]);
     input_report_abs(shub_idev, ABS_MISC, data[INDEX_TM]);
     input_report_abs(shub_idev, ABS_VOLUME, data[INDEX_TMNS]);
-    shub_input_sync_init(shub_idev); /* SHMDS_HUB_0602_01 mod */
+    shub_input_sync_init(shub_idev);
     input_event(shub_idev, EV_SYN, SYN_REPORT, 1);
 }
 
@@ -465,38 +428,23 @@ static void shub_set_abs_params(void)
     input_set_abs_params(shub_idev, ABS_X, ACC_MIN, ACC_MAX, 0, 0);
     input_set_abs_params(shub_idev, ABS_Y, ACC_MIN, ACC_MAX, 0, 0);
     input_set_abs_params(shub_idev, ABS_Z, ACC_MIN, ACC_MAX, 0, 0);
-    shub_set_param_first(shub_idev); /* SHMDS_HUB_0308_01 add */
+    shub_set_param_first(shub_idev);
 }
 
 static void shub_set_sensor_poll(int32_t en)
 {
     hrtimer_cancel(&poll_timer);
     if(en){
-        input_flg = false; /* SHMDS_HUB_0321_01 add */
+        input_flg = false;
         hrtimer_start(&poll_timer, ns_to_ktime((int64_t)delay * NSEC_PER_MSEC), HRTIMER_MODE_REL);
     }
 }
 
-// SHMDS_HUB_0701_05 add S
-void shub_sensor_rep_input_acc(struct seq_file *s)
-{
-    seq_printf(s, "[acc       ]");
-    seq_printf(s, "power_state=%d, ",power_state);
-    seq_printf(s, "delay=%d, ",delay);
-    seq_printf(s, "batch_param.m_Flasg=%d, ",batch_param.m_Flasg);
-    seq_printf(s, "batch_param.m_PeriodNs=%lld, ",batch_param.m_PeriodNs);
-    seq_printf(s, "batch_param.m_Latency=%lld\n",batch_param.m_Latency);
-}
-// SHMDS_HUB_0701_05 add E
-
-/* SHMDS_HUB_0313_01 add S */
 int32_t shub_get_acc_delay_ms(void)
 {
     return delay;
 }
-/* SHMDS_HUB_0313_01 add E */
 
-// SHMDS_HUB_1101_01 mod S
 static struct file_operations shub_fops = {
     .owner   = THIS_MODULE,
     .unlocked_ioctl = shub_ioctl_wrapper,
@@ -504,7 +452,6 @@ static struct file_operations shub_fops = {
     .compat_ioctl   = shub_ioctl_wrapper,
 #endif
 };
-// SHMDS_HUB_1101_01 mod E
 
 static struct miscdevice shub_device = {
     .minor = MISC_DYNAMIC_MINOR,
@@ -516,13 +463,10 @@ static int32_t shub_probe_acc(struct platform_device *pfdev)
 {
     int32_t ret = 0;
 
-
-    if(!shub_connect_check()){
-        printk(KERN_INFO "shub_acc Connect Error!!\n");
-        ret = -ENODEV;
+    ret = shub_connect_check();
+    if(ret){
         goto out_driver;
     }
-
 
     pdev = platform_device_register_simple(INPUT_DEV_NAME, -1, NULL, 0);
     if (IS_ERR(pdev)) {
@@ -572,7 +516,6 @@ static int32_t shub_remove_acc(struct platform_device *pfdev)
 {
     misc_deregister(&shub_device);
     input_unregister_device(shub_idev);
-    input_free_device(shub_idev);
     platform_device_unregister(pdev);
 
     cancel_work_sync(&sensor_poll_work);
@@ -589,7 +532,7 @@ static struct platform_driver shub_acc_driver = {
     },
 };
 
-int shub_acc_init(void)          /* SHMDS_HUB_3701_01 mod */
+int shub_acc_init(void)
 {
     int ret;
 
@@ -598,13 +541,10 @@ int shub_acc_init(void)          /* SHMDS_HUB_3701_01 mod */
     return ret;
 }
 
-void shub_acc_exit(void)         /* SHMDS_HUB_3701_01 mod */
+void shub_acc_exit(void)
 {
     platform_driver_unregister(&shub_acc_driver);
 }
-
-// late_initcall(shub_acc_init); /* SHMDS_HUB_3701_01 del */
-// module_exit(shub_acc_exit);   /* SHMDS_HUB_3701_01 del */
 
 MODULE_DESCRIPTION("SensorHub Input Device (Accelerometer)");
 MODULE_AUTHOR("LAPIS SEMICOMDUCTOR");
