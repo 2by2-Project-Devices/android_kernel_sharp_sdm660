@@ -1,12 +1,6 @@
-#
-# Flip driver configuration
-#
-
-menu "SHARP Flip Driver"
-
 config SHARP_FLIP
-	tristate "SHARP external cover flip support"
-	default n
-
-endmenu
-
+	tristate "Sharp cover detection support"
+	depends on INPUT && OF
+	help
+	  Reports the state of the hall IC, which detects the cover of Sharp
+	  devices, as SW_LID. The touch panel driver uses it as well.

@@ -18,7 +18,6 @@
 #include <linux/platform_device.h>
 #include <linux/module.h>
 #include <linux/gpio.h>
-#include <linux/switch.h>
 #include <linux/input.h>
 #include <linux/slab.h>
 #include <linux/irqreturn.h>
@@ -27,9 +26,6 @@
 #include <linux/device.h>
 #include <linux/notifier.h>
 #include <misc/shflip.h>
-#ifdef CONFIG_SHARP_SHTERM
-#include <misc/shterm_k.h>
-#endif /* CONFIG_SHARP_SHTERM */
 
 #define SHFLIP_LOG_TAG "SHFLIP"
 
@@ -60,9 +56,8 @@ enum {
 struct flip_data {
 	struct input_dev *input;
 	unsigned int irq;
-	struct switch_dev sdev_flip;
 	int irq_gpio;
-
+	int state;
 };
 
 struct flip_data *msm_flip_data;
@@ -74,7 +69,7 @@ int register_shflip_notifier(struct notifier_block *nb)
 	int ret, value;
 
 	ret = blocking_notifier_chain_register(&shflip_notifier_list, nb);
-	value = switch_get_state(&msm_flip_data->sdev_flip);
+	value = msm_flip_data ? msm_flip_data->state : SHFLIP_OPEN;
 	blocking_notifier_call_chain(&shflip_notifier_list, (value == SHFLIP_OPEN) ? 0 : 1, NULL);
 
 	return ret;
@@ -86,25 +81,6 @@ int unregister_shflip_notifier(struct notifier_block *nb)
 	return blocking_notifier_chain_unregister(&shflip_notifier_list, nb);
 }
 EXPORT_SYMBOL(unregister_shflip_notifier);
-
-int msm_flip_get_state(void)
-{
-	return gpio_get_value(msm_flip_data->irq_gpio);
-}
-
-static ssize_t shflip_print_name(struct switch_dev *sdev, char *buf)
-{
-	SHFLIP_DEBUG_LOG("sdev->name = %s",sdev->name);
-
-	switch (switch_get_state(sdev)) {
-	case SHFLIP_OPEN:
-		return sprintf(buf, "OPEN\n");
-	case SHFLIP_CLOSE:
-		return sprintf(buf, "CLOSE\n");
-	}
-	return -EINVAL;
-}
-
 
 static struct of_device_id shflip_switch_of_match[] = {
 	{ .compatible = "sharp,flip", },
@@ -130,24 +106,14 @@ irqreturn_t shflip_irq_thread(int irq, void *dev_id)
 	if(value == SHFLIP_OPEN) {
 		SHFLIP_DEBUG_LOG("flip: open\n");
 		input_report_switch(input, SW_LID, 0);
-		switch_set_state(&fd->sdev_flip, value);
+		fd->state = value;
 		blocking_notifier_call_chain(&shflip_notifier_list, 0, NULL);
-#ifdef CONFIG_SHARP_SHTERM
-		if (shterm_flip_status_set(SHTERM_FLIP_STATE_OPEN) != SHTERM_SUCCESS) {
-			SHFLIP_ERR_LOG("shterm_flip_status_set(open): FAILURE");
-		}
-#endif /* CONFIG_SHARP_SHTERM */
 	}
 	else if(value == SHFLIP_CLOSE) {
 		SHFLIP_DEBUG_LOG("flip: close\n");
 		input_report_switch(input, SW_LID, 1);
-		switch_set_state(&fd->sdev_flip, value);
+		fd->state = value;
 		blocking_notifier_call_chain(&shflip_notifier_list, 1, NULL);
-#ifdef CONFIG_SHARP_SHTERM
-		if (shterm_flip_status_set(SHTERM_FLIP_STATE_CLOSE) != SHTERM_SUCCESS) {
-			SHFLIP_ERR_LOG("shterm_flip_status_set(close): FAILURE");
-		}
-#endif /* CONFIG_SHARP_SHTERM */
 	}
 
 	input_sync(input);
@@ -178,22 +144,17 @@ static int shflip_probe(struct platform_device *pdev)
 	platform_set_drvdata(pdev, fd);
 
 
-	/* flip data setting */
-	fd->sdev_flip.name	= "flip";
-	fd->sdev_flip.print_name = shflip_print_name;
-
-	error = switch_dev_register(&fd->sdev_flip);
-	if (error) {
-		goto fail1;
-	}
-
 	/* Get the value of the GPIO pin */
 	fd->irq_gpio = of_get_named_gpio(np, "qcom,shflip-det-gpio", 0);
+	if (!gpio_is_valid(fd->irq_gpio)) {
+		SHFLIP_ERR_LOG("failed to get gpio error = %d", fd->irq_gpio);
+		error = fd->irq_gpio;
+		goto fail1;
+	}
 	msm_flip_data = fd;
 
-
 	value = gpio_get_value(fd->irq_gpio);
-	switch_set_state(&fd->sdev_flip, value);
+	fd->state = value;
 	SHFLIP_DEBUG_LOG("Startup switching condition value = %d", value);
 
 	/* driver's data entry */
@@ -201,7 +162,7 @@ static int shflip_probe(struct platform_device *pdev)
 	if (!input) {
 		SHFLIP_ERR_LOG("failed to input allocate device state");
 		error = -ENOMEM;
-		goto fail2;
+		goto fail1;
 	}
 	input_set_drvdata(input, fd);
 
@@ -236,10 +197,9 @@ static int shflip_probe(struct platform_device *pdev)
 
 	return error;
 fail3:
-	free_irq(fd->irq, pdev);
-	input_free_device(input);
+	free_irq(fd->irq, fd);
 fail2:
-	switch_dev_unregister(&fd->sdev_flip);
+	input_free_device(input);
 fail1:
 	kfree(fd);
 	msm_flip_data = NULL;
@@ -272,9 +232,9 @@ static int shflip_remove(struct platform_device *pdev)
 	struct input_dev *input = fd->input;
 
 
-	free_irq(fd->irq, pdev);
-	input_free_device(input);
-	switch_dev_unregister(&fd->sdev_flip);
+	free_irq(fd->irq, fd);
+	input_unregister_device(input);
+	msm_flip_data = NULL;
 	kfree(fd);
 
 	return 0;
