@@ -1,0 +1,22 @@
+#
+# Sharp Touchscreen configuration
+#
+
+if TOUCHSCREEN_SHTPS
+
+	config SHTPS_SY3X00_DEV
+		tristate "SY3x00 Device"
+		default n
+		depends on TOUCHSCREEN_SHTPS
+
+	config SHTPS_SY3000_PRJ_001380
+		tristate "SY3000 PRJ-001380"
+		default n
+		depends on SHTPS_SY3X00_DEV
+
+	config SHTPS_SY3000_PRJ_001719
+		tristate "SY3000 PRJ-001719"
+		default n
+		depends on SHTPS_SY3X00_DEV
+
+endif # TOUCHSCREEN_SHTPS
