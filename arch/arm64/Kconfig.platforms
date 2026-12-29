@@ -240,6 +240,16 @@ config ARCH_SDM660
 	  This enables support for the SDM660 chipset. If you do not
 	  wish to build a kernel that runs on this chipset, say 'N' here.
 
+config ARCH_DIAVOLO
+	bool "Sharp Diavolo"
+	depends on ARCH_SDM660
+	help
+	  Support for the Sharp Diavolo board (SHV41), which
+	  is based on the SDM660 MTP. This also limits the device trees that
+	  get built, and thus appended to the kernel image, to the ones of
+	  this board. If you do not wish to build a kernel for this board, say
+	  'N' here.
+
 config ARCH_REALTEK
 	bool "Realtek Platforms"
 	help
