@@ -2,11 +2,9 @@
 # Sharp Boot Driver
 #
 
-menu "Sharp Boot Driver"
-
 config SHARP_BOOT
-	bool "SHARP BOOT DRIVER"
+	bool "Sharp boot manager"
 	depends on SHARP_SMEM_CUST
-	default n
-
-endmenu
+	help
+	  Provides the boot mode, the hardware revision and the handset type
+	  of Sharp devices to other drivers and to the user space.

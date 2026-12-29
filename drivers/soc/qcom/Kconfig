@@ -937,6 +937,17 @@ config MSM_BAM_DMUX
 	 provides a means to support more logical channels
 	 via muxing than BAM could without muxing.
 
+config SHARP_SMEM_CUST
+	bool "Sharp shared memory item"
+	depends on QCOM_SMEM
+	help
+	  Access to the vendor SMEM item that is shared among the processors
+	  of Sharp devices. It contains the boot mode, the hardware revision
+	  and factory calibration data. Say 'Y' here if you build a kernel for
+	  a Sharp device.
+
+source "drivers/soc/qcom/sharp/shboot/Kconfig"
+
 endmenu
 
 config QCOM_HYP_CORE_CTL
