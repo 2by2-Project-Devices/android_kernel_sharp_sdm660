@@ -3027,14 +3027,22 @@ static int msm_anlg_cdc_hph_pa_event(struct snd_soc_dapm_widget *w,
 
 	switch (event) {
 	case SND_SOC_DAPM_PRE_PMU:
+#ifdef CONFIG_ARCH_DIAVOLO
+		/* Avoid the noise when starting playback on a headset */
+		snd_soc_component_update_bits(component,
+				MSM89XX_PMIC_ANALOG_NCP_FBCTRL, 0x20, 0x20);
+		usleep_range(10000, 10100);
+#endif
 		if (w->shift == 5)
 			msm_anlg_cdc_notifier_call(component,
 					WCD_EVENT_PRE_HPHL_PA_ON);
 		else if (w->shift == 4)
 			msm_anlg_cdc_notifier_call(component,
 					WCD_EVENT_PRE_HPHR_PA_ON);
+#ifndef CONFIG_ARCH_DIAVOLO
 		snd_soc_component_update_bits(component,
 				MSM89XX_PMIC_ANALOG_NCP_FBCTRL, 0x20, 0x20);
+#endif
 		break;
 
 	case SND_SOC_DAPM_POST_PMU:

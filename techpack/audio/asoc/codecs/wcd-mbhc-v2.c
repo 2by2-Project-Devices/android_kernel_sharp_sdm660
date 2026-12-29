@@ -615,7 +615,12 @@ void wcd_mbhc_report_plug(struct wcd_mbhc *mbhc, int insertion,
 		    (mbhc->hph_status && mbhc->hph_status != jack_type)) {
 
 			if (mbhc->micbias_enable &&
+#ifdef CONFIG_ARCH_DIAVOLO
+			    (mbhc->hph_status == SND_JACK_HEADSET ||
+			     mbhc->current_plug == MBHC_PLUG_TYPE_HEADSET)) {
+#else
 			    mbhc->hph_status == SND_JACK_HEADSET) {
+#endif
 				if (mbhc->mbhc_cb->mbhc_micbias_control)
 					mbhc->mbhc_cb->mbhc_micbias_control(
 						component, MIC_BIAS_2,
