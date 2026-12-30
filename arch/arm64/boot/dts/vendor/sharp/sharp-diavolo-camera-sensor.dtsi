@@ -334,4 +334,26 @@
 
 };
 
+/*
+ * The address window is read from the context banks, not from their parent.
+ * Keep the buffers below 2 GiB, and above the scratch area of the VFE.
+ */
+&soc {
+	qcom,cam_smmu {
+		msm_cam_smmu_cb1 {
+			qcom,iommu-dma-addr-pool = <0x10000000 0x70000000>;
+		};
 
+		msm_cam_smmu_cb2 {
+			qcom,iommu-dma-addr-pool = <0x00020000 0x78000000>;
+		};
+
+		msm_cam_smmu_cb4 {
+			qcom,iommu-dma-addr-pool = <0x00020000 0x78000000>;
+		};
+
+		msm_cam_smmu_cb5 {
+			qcom,iommu-dma-addr-pool = <0x00020000 0x78000000>;
+		};
+	};
+};
