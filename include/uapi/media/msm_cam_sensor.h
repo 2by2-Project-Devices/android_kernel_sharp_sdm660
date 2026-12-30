@@ -360,6 +360,10 @@ enum msm_sensor_cfg_type_t {
 	CFG_WRITE_I2C_ARRAY_ASYNC,
 	CFG_WRITE_I2C_ARRAY_SYNC,
 	CFG_WRITE_I2C_ARRAY_SYNC_BLOCK,
+	/* Commands of the camera stack of Sharp */
+	SHCFG_GET_SMEM_DATA,
+	SHCFG_SET_SMEM_DATA,
+	SHCFG_GET_SMEM_HW_REVISION,
 };
 
 enum msm_actuator_cfg_type_t {

@@ -10,6 +10,15 @@ config MSM_CAMERA_SENSOR
           data for camera support. The driver support V4L2
           subdev APIs.
 
+config MSMB_CAMERA_SHARP
+	bool "Interface of the camera stack of Sharp"
+	depends on MSM_CAMERA_SENSOR && SHARP_SMEM_CUST && COMPAT
+	help
+	  Accept the ioctls of the 32-bit camera stack that Sharp shipped with
+	  a 4.4 kernel. It reads the factory calibration data of the cameras
+	  from the shared memory through the sensor driver. Say 'Y' here if
+	  you build a kernel for Sharp Diavolo.
+
 config MSM_CPP
         bool "QTI MSM Camera Post Processing Engine support"
         depends on MSMB_CAMERA

@@ -231,6 +231,22 @@ struct csiphy_cfg_data32 {
 	} cfg;
 };
 
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+struct sh_smem_info32 {
+	uint32_t addr;
+	uint32_t length;
+	compat_uptr_t data;
+};
+
+struct sh_msm_camera_i2c_read_config32 {
+	uint16_t slave_addr;
+	uint16_t reg_addr;
+	enum msm_camera_i2c_reg_addr_type addr_type;
+	enum msm_camera_i2c_data_type data_type;
+	compat_uptr_t data;
+};
+#endif
+
 struct sensorb_cfg_data32 {
 	int cfgtype;
 	union {
@@ -238,6 +254,9 @@ struct sensorb_cfg_data32 {
 		struct msm_sensor_init_params sensor_init_params;
 		compat_uptr_t                 setting;
 		struct msm_sensor_i2c_sync_params sensor_i2c_sync_params;
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+		struct sh_smem_info32         smem_info;
+#endif
 	} cfg;
 };
 

@@ -2199,6 +2199,10 @@ static int32_t msm_csiphy_cmd(struct csiphy_device *csiphy_dev, void *arg)
 			rc = -EFAULT;
 			break;
 		}
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+		/* The userspace does not have this member */
+		csiphy_params.data_rate = 0;
+#endif
 		if (csiphy_dev->csiphy_sof_debug == SOF_DEBUG_ENABLE) {
 			csiphy_dev->csiphy_sof_debug = SOF_DEBUG_DISABLE;
 			rc = msm_camera_enable_irq(csiphy_dev->irq, false);

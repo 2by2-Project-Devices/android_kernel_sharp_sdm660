@@ -18,6 +18,10 @@
 #include "msm_camera_i2c_mux.h"
 #include <linux/regulator/rpm-smd-regulator.h>
 #include <linux/regulator/consumer.h>
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+#include <linux/slab.h>
+#include <soc/qcom/sh_smem.h>
+#endif
 
 #undef CDBG
 #define CDBG(fmt, args...) pr_debug(fmt, ##args)
@@ -399,6 +403,64 @@ long msm_sensor_subdev_fops_ioctl(struct file *file,
 	return video_usercopy(file, cmd, arg, msm_sensor_subdev_do_ioctl);
 }
 
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+/*
+ * The calibration data that the factory wrote. The camera stack may overwrite
+ * parts of it, which must not reach the shared memory.
+ */
+static uint8_t *sh_cam_otp_data;
+static DEFINE_MUTEX(sh_cam_otp_lock);
+
+static int sh_sensor_config32(struct sensorb_cfg_data32 *cdata)
+{
+	sharp_smem_common_type *smem = sh_smem_get_common_address();
+	struct sh_smem_info32 *info = &cdata->cfg.smem_info;
+	void __user *data = compat_ptr(info->data);
+	uint32_t hw_revision;
+	int rc = 0;
+
+	if (!smem) {
+		pr_err("%s: no shared memory\n", __func__);
+		return -EFAULT;
+	}
+
+	if (cdata->cfgtype == SHCFG_GET_SMEM_HW_REVISION) {
+		hw_revision = smem->sh_hw_revision;
+		if (copy_to_user(data, &hw_revision, sizeof(hw_revision)))
+			return -EFAULT;
+		return 0;
+	}
+
+	if (info->length > sizeof(smem->sh_camOtpData) ||
+		info->addr > sizeof(smem->sh_camOtpData) - info->length) {
+		pr_err("%s: invalid range 0x%x + 0x%x\n", __func__,
+			info->addr, info->length);
+		return -EINVAL;
+	}
+
+	/* Each sensor has its own lock, but they share this data */
+	mutex_lock(&sh_cam_otp_lock);
+	if (!sh_cam_otp_data)
+		sh_cam_otp_data = kmemdup(smem->sh_camOtpData,
+			sizeof(smem->sh_camOtpData), GFP_KERNEL);
+
+	if (!sh_cam_otp_data) {
+		rc = -ENOMEM;
+	} else if (cdata->cfgtype == SHCFG_SET_SMEM_DATA) {
+		if (copy_from_user(sh_cam_otp_data + info->addr, data,
+			info->length))
+			rc = -EFAULT;
+	} else {
+		if (copy_to_user(data, sh_cam_otp_data + info->addr,
+			info->length))
+			rc = -EFAULT;
+	}
+	mutex_unlock(&sh_cam_otp_lock);
+
+	return rc;
+}
+#endif
+
 static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
 	void *argp)
 {
@@ -458,6 +520,13 @@ static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
 			cdata->cfg.sensor_init_params.position,
 			cdata->cfg.sensor_init_params.sensor_mount_angle);
 		break;
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+	case SHCFG_GET_SMEM_DATA:
+	case SHCFG_SET_SMEM_DATA:
+	case SHCFG_GET_SMEM_HW_REVISION:
+		rc = sh_sensor_config32(cdata);
+		break;
+#endif
 	case CFG_WRITE_I2C_ARRAY:
 	case CFG_WRITE_I2C_ARRAY_SYNC:
 	case CFG_WRITE_I2C_ARRAY_SYNC_BLOCK:
@@ -606,8 +675,16 @@ static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
 			pr_err("%s:%d: i2c_read failed\n", __func__, __LINE__);
 			break;
 		}
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+		/* Here, data is a pointer to the result */
+		if (copy_to_user(compat_ptr(
+			((struct sh_msm_camera_i2c_read_config32 *)
+				&read_config)->data),
+			&local_data, sizeof(local_data))) {
+#else
 		if (copy_to_user((void __user *)(&read_config_ptr->data),
 				&local_data, sizeof(local_data))) {
+#endif
 			pr_err("%s:%d failed\n", __func__, __LINE__);
 			rc = -EFAULT;
 			break;

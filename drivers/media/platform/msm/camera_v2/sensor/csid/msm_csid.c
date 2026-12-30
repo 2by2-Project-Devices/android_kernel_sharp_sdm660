@@ -1107,6 +1107,10 @@ static int32_t msm_csid_cmd32(struct csid_device *csid_dev, void *arg)
 		csid_params.csi_clk = csid_params32.csi_clk;
 		csid_params.csi_3p_sel = csid_params32.csi_3p_sel;
 		csid_params.is_secure = csid_params32.is_secure;
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+		/* The userspace does not have this member */
+		csid_params.is_secure = 0;
+#endif
 
 		lut_par32 = csid_params32.lut_params;
 		csid_params.lut_params.num_cid = lut_par32.num_cid;
