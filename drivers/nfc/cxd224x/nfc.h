@@ -45,4 +45,6 @@
 #endif
 #define DBGLOG_ERR(fmt, args...) printk(KERN_ERR  "[NFC][%s]ERR " fmt, __func__, ## args)
 
+void cxd224x_dev_reset(void);
+
 #endif /* NFC_H */

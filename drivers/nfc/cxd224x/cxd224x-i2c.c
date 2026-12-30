@@ -91,6 +91,27 @@ struct cxd224x_dev {
 	struct pinctrl_state	*pin_default_rst;
 };
 
+static struct cxd224x_dev *cxd224x_dev_data;
+
+void cxd224x_dev_reset(void)
+{
+	NFC_DRV_DBG_LOG("START");
+	if (cxd224x_dev_data == NULL) {
+		NFC_DRV_DBG_LOG("RET cxd224x_dev_data = null");
+		return;
+	}
+	if (!gpio_is_valid(cxd224x_dev_data->rst_gpio)) {
+		NFC_DRV_DBG_LOG("RET rst_gpio = %d", cxd224x_dev_data->rst_gpio);
+		return;
+	}
+	gpio_set_value(cxd224x_dev_data->rst_gpio, CXDNFC_RST_ACTIVE);
+	cxd224x_dev_data->count_irq = 0;
+	msleep(RESET_ASSERT_MS);
+	gpio_set_value(cxd224x_dev_data->rst_gpio, ~CXDNFC_RST_ACTIVE & 0x1);
+
+	NFC_DRV_DBG_LOG("END");
+}
+
 static void cxd224x_workqueue(struct work_struct *work)
 {
 	struct cxd224x_dev *cxd224x_dev = container_of(work, struct cxd224x_dev, qmsg);
@@ -585,6 +606,7 @@ static int cxd224x_probe(struct i2c_client *client,
 	DBGLOG_DETAIL("[%s(),line(%d)]  rst value(%d)\n",__func__, __LINE__, gpio_get_value(platform_data->rst_gpio) );
 	i2c_set_clientdata(client, cxd224x_dev);
 	DBGLOG_DETAIL("%s, probing cxd224x driver exited successfully\n", __func__);
+	cxd224x_dev_data = cxd224x_dev;
 
 	return 0;
 
@@ -614,6 +636,7 @@ static int cxd224x_remove(struct i2c_client *client)
 	NFC_DRV_DBG_LOG("START");
 
 	cxd224x_dev = i2c_get_clientdata(client);
+	cxd224x_dev_data = NULL;
 	wake_lock_destroy(&cxd224x_dev->wakelock);
 	wake_lock_destroy(&cxd224x_dev->wakelock_lp);
 	free_irq(client->irq, cxd224x_dev);
