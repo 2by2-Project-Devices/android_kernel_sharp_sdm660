@@ -952,14 +952,18 @@ static irqreturn_t msm_cpp_irq(int irq_num, void *data)
 	if (irq_status & 0x8) {
 		tx_level = msm_camera_io_r(cpp_dev->base +
 			MSM_CPP_MICRO_FIFO_TX_STAT) >> 2;
-		if (tx_level < MSM_CPP_TX_FIFO_LEVEL) {
-			for (i = 0; i < tx_level; i++) {
-				tx_fifo[i] = msm_camera_io_r(cpp_dev->base +
-					MSM_CPP_MICRO_FIFO_TX_DATA);
-			}
-		} else {
-			pr_err("Fatal invalid tx level %d\n", tx_level);
-			goto err;
+		if (tx_level > MSM_CPP_TX_FIFO_LEVEL) {
+			pr_err_ratelimited("Fatal invalid tx level %d\n",
+				tx_level);
+			tx_level = MSM_CPP_TX_FIFO_LEVEL;
+		}
+		/*
+		 * Always read what is there, also when the fifo is full. The
+		 * interrupt comes back at once as long as it holds data.
+		 */
+		for (i = 0; i < tx_level; i++) {
+			tx_fifo[i] = msm_camera_io_r(cpp_dev->base +
+				MSM_CPP_MICRO_FIFO_TX_DATA);
 		}
 		spin_lock_irqsave(&cpp_dev->tasklet_lock, flags);
 		queue_cmd = &cpp_dev->tasklet_queue_cmd[cpp_dev->taskletq_idx];
@@ -1014,7 +1018,6 @@ static irqreturn_t msm_cpp_irq(int irq_num, void *data)
 		pr_debug("DEBUG_R1: 0x%x\n",
 			msm_camera_io_r(cpp_dev->base + 0x8C));
 	}
-err:
 	msm_camera_io_w(irq_status, cpp_dev->base + MSM_CPP_MICRO_IRQGEN_CLR);
 	return IRQ_HANDLED;
 }
@@ -1051,7 +1054,8 @@ static void msm_cpp_do_tasklet(unsigned long data)
 		spin_unlock_irqrestore(&cpp_dev->tasklet_lock, flags);
 
 		for (i = 0; i < tx_level; i++) {
-			if (tx_fifo[i] == MSM_CPP_MSG_ID_CMD) {
+			if (tx_fifo[i] == MSM_CPP_MSG_ID_CMD &&
+				i + 2 < tx_level) {
 				cmd_len = tx_fifo[i+1];
 				msg_id = tx_fifo[i+2];
 				if (msg_id == MSM_CPP_MSG_ID_FRAME_ACK) {
