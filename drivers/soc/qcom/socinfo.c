@@ -57,8 +57,10 @@ enum {
 	HW_PLATFORM_SBC = 24,
 #ifdef CONFIG_ARCH_DIAVOLO
 	HW_PLATFORM_DIAVOLO = 30,
-#endif
+	HW_PLATFORM_SK71 = 31,
+#else
 	HW_PLATFORM_HDK = 31,
+#endif
 	HW_PLATFORM_IDP = 34,
 	HW_PLATFORM_INVALID
 };
@@ -82,8 +84,10 @@ const char *hw_platform[] = {
 	[HW_PLATFORM_SBC] = "SBC",
 #ifdef CONFIG_ARCH_DIAVOLO
 	[HW_PLATFORM_DIAVOLO] = "DIAVOLO",
-#endif
+	[HW_PLATFORM_SK71] = "SK71",
+#else
 	[HW_PLATFORM_HDK] = "HDK",
+#endif
 	[HW_PLATFORM_IDP] = "IDP"
 };
 
