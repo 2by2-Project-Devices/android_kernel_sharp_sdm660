@@ -2071,6 +2071,20 @@ static int cam_smmu_setup_cb(struct cam_context_bank_info *cb,
 	}
 
 	cb->dev = dev;
+
+	/*
+	 * ION only does partial cache maintenance on buffers that are mapped
+	 * as a single segment.
+	 */
+	if (!dev->dma_parms) {
+		dev->dma_parms = devm_kzalloc(dev, sizeof(*dev->dma_parms),
+					      GFP_KERNEL);
+		if (!dev->dma_parms)
+			return -ENOMEM;
+	}
+	dma_set_max_seg_size(dev, DMA_BIT_MASK(32));
+	dma_set_seg_boundary(dev, (unsigned long)DMA_BIT_MASK(64));
+
 	/* Reserve 256M if scratch buffer support is desired
 	 * and initialize the scratch mapping structure
 	 */
