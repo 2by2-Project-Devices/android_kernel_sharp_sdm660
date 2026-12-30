@@ -31,6 +31,7 @@
 #include <media/media-device.h>
 #include <media/media-devnode.h>
 #include <media/media-entity.h>
+#include <media/v4l2-subdev.h>
 
 #ifdef CONFIG_MEDIA_CONTROLLER
 
@@ -126,6 +127,12 @@ static void media_device_enum_msm_camera_legacy(struct media_device *mdev,
 	    ent->function <= MSM_CAMERA_SUBDEV_MAX) {
 		entd->type = MEDIA_ENT_T_V4L2_SUBDEV;
 		entd->group_id = ent->function;
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+		/* The CPP module opens /dev/v4l-subdev<revision>. */
+		if (media_entity_to_v4l2_subdev(ent)->devnode)
+			entd->revision =
+				media_entity_to_v4l2_subdev(ent)->devnode->num;
+#endif
 		return;
 	}
 
@@ -136,18 +143,49 @@ static void media_device_enum_msm_camera_legacy(struct media_device *mdev,
 	}
 }
 
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+/*
+ * The camera stack counts the ids up from 1 and stops at the first error.
+ * Entities share one id space with pads and links now, so their ids have
+ * gaps. Take the id as the position of the entity in the list instead.
+ */
+static struct media_entity *find_msm_camera_entity(struct media_device *mdev,
+						   u32 id)
+{
+	struct media_entity *entity;
+	u32 pos = 0;
+
+	media_device_for_each_entity(entity, mdev) {
+		if (++pos == id)
+			return entity;
+	}
+
+	return NULL;
+}
+#endif
+
 static long media_device_enum_entities(struct media_device *mdev, void *arg)
 {
 	struct media_entity_desc *entd = arg;
 	struct media_entity *ent;
+	u32 id = entd->id;
 
-	ent = find_entity(mdev, entd->id);
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+	if (media_device_is_msm_camera(mdev) && !(id & MEDIA_ENT_ID_FLAG_NEXT))
+		ent = find_msm_camera_entity(mdev, id);
+	else
+#endif
+		ent = find_entity(mdev, id);
 	if (ent == NULL)
 		return -EINVAL;
 
 	memset(entd, 0, sizeof(*entd));
 
 	entd->id = media_entity_id(ent);
+#ifdef CONFIG_MSMB_CAMERA_SHARP
+	if (media_device_is_msm_camera(mdev) && !(id & MEDIA_ENT_ID_FLAG_NEXT))
+		entd->id = id;
+#endif
 	if (ent->name)
 		strlcpy(entd->name, ent->name, sizeof(entd->name));
 	entd->type = ent->function;
