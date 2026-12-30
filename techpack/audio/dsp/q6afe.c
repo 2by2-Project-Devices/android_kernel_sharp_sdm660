@@ -3168,6 +3168,15 @@ static int afe_port_topology_deregister(u16 port_id)
 	ret = q6core_get_avcs_avs_build_version_info(
 			&build_major_version, &build_minor_version,
 			&build_branch_version);
+	if (ret == -EOPNOTSUPP) {
+		/*
+		 * Only the builds checked below need this. A DSP that is too
+		 * old to report its version is not one of them, and the caller
+		 * does not set the topology when this returns an error.
+		 */
+		ret = 0;
+		goto done;
+	}
 	if (ret < 0)
 		goto done;
 
