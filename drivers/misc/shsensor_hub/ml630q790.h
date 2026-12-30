@@ -454,8 +454,10 @@ int shub_pedo_init(void);
 int shub_pedodet_init(void);
 int shub_signif_init(void);
 int shub_devori_init(void);
+int shub_diag_init(void);
 
 void shub_devori_exit(void);
+void shub_diag_exit(void);
 void shub_signif_exit(void);
 void shub_pedodet_exit(void);
 void shub_pedo_exit(void);

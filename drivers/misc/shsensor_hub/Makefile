@@ -18,4 +18,5 @@ obj-$(CONFIG_SHUB_ML630Q790) += ml630q790.o \
 	shub-input_pedo.o \
 	shub-input_pedodect.o \
 	shub-input_significant.o \
-	shub-input_device_orientation.o
+	shub-input_device_orientation.o \
+	shub-input_diag.o

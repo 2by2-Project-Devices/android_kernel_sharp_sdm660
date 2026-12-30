@@ -8404,12 +8404,14 @@ static int32_t __init shub_init(void)
     ret = shub_pedodet_init();
     ret = shub_signif_init();
     ret = shub_devori_init();
+    ret = shub_diag_init();
 
     return ret;
 }
 
 static void __exit shub_exit(void)
 {
+    shub_diag_exit();
     shub_devori_exit();
     shub_signif_exit();
     shub_pedodet_exit();
