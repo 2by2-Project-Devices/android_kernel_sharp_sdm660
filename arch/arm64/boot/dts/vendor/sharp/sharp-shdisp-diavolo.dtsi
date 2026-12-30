@@ -94,6 +94,7 @@
 };
 
 &pm660l_wled {
+	label = "wled";
 	qcom,string-cfg = <3>;
 };
 
