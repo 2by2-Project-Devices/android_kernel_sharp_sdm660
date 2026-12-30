@@ -1249,6 +1249,14 @@ static int32_t cpp_load_fw(struct cpp_device *cpp_dev, char *fw_name_bin)
 		goto end;
 	}
 
+	/*
+	 * A running microcontroller may have powered the core down. It is
+	 * accessed below, so keep it on until the new firmware is loaded.
+	 */
+	rc = msm_cpp_update_gdscr_status(cpp_dev, false);
+	if (rc < 0)
+		goto vote;
+
 	msm_camera_io_w(0x1, cpp_dev->base + MSM_CPP_MICRO_CLKEN_CTL);
 	msm_camera_io_w(0x1, cpp_dev->base +
 			 MSM_CPP_MICRO_BOOT_START);
@@ -1569,6 +1577,12 @@ static int cpp_close_node(struct v4l2_subdev *sd, struct v4l2_subdev_fh *fh)
 			msm_camera_io_r(cpp_dev->cpp_hw_base + 0x88));
 		pr_debug("DEBUG_R1: 0x%x\n",
 			msm_camera_io_r(cpp_dev->cpp_hw_base + 0x8C));
+
+		/*
+		 * The microcontroller powers the core down when it is idle.
+		 * Turn it on before the registers are accessed.
+		 */
+		msm_cpp_update_gdscr_status(cpp_dev, false);
 
 		/* mask IRQ status */
 		msm_camera_io_w(0xB, cpp_dev->cpp_hw_base + 0xC);
