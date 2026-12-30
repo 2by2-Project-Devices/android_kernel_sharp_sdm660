@@ -337,15 +337,20 @@
 /*
  * The address window is read from the context banks, not from their parent.
  * Keep the buffers below 2 GiB, and above the scratch area of the VFE.
+ *
+ * The VFE and the CPP drivers ask for no stall on a fault when they attach.
+ * The context banks are already programmed by then, so ask for it here.
  */
 &soc {
 	qcom,cam_smmu {
 		msm_cam_smmu_cb1 {
 			qcom,iommu-dma-addr-pool = <0x10000000 0x70000000>;
+			qcom,iommu-faults = "stall-disable";
 		};
 
 		msm_cam_smmu_cb2 {
 			qcom,iommu-dma-addr-pool = <0x00020000 0x78000000>;
+			qcom,iommu-faults = "stall-disable";
 		};
 
 		msm_cam_smmu_cb4 {
