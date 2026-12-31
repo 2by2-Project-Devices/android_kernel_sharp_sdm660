@@ -811,7 +811,7 @@ static int fg_get_batt_profile(struct fg_dev *fg)
 	const char *data;
 	int rc, len;
 
-	batt_node = of_find_node_by_name(node, "qcom,battery-data");
+	batt_node = of_parse_phandle(node, "qcom,battery-data", 0);
 	if (!batt_node) {
 		pr_err("Batterydata not available\n");
 		return -ENXIO;
