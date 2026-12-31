@@ -294,3 +294,15 @@
 		qcom,s2-type = <1>;
 	};
 };
+
+/*
+ * The shrinker skips pools without this property. The 4K pool then keeps up
+ * to 128 MB of free pages, however short of memory the system is.
+ */
+&msm_gpu {
+	qcom,gpu-mempools {
+		qcom,gpu-mempool@0 {
+			qcom,mempool-allocate;
+		};
+	};
+};
