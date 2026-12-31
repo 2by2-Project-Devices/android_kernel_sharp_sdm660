@@ -62,3 +62,17 @@
 /****************************************/
 /* soc		*/
 /****************************************/
+
+/*
+ * qcom,vph-low-threshold-uv, qcom,vph-high-threshold-uv and
+ * qcom,soc-low-threshold of qcom,bcl in the stock 4.4 device tree. The high
+ * threshold is where the mitigation ends.
+ */
+&pm660_vbat_adc {
+	temperature = <3400>;
+	hysteresis = <200>;
+};
+
+&pm660_low_soc {
+	temperature = <5>;
+};
