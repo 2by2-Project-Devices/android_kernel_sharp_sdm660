@@ -5,6 +5,7 @@
 #include "objsec.h"
 #include "linux/version.h"
 #include "klog.h" // IWYU pragma: keep
+#include "feature/susfs.h"
 #include "ksu.h"
 
 /*
@@ -208,6 +209,8 @@ void cache_sid(void)
     } else {
         pr_info("Cached ksu_file SID: %u\n", ksu_file_sid);
     }
+
+    ksu_susfs_cache_sid();
 }
 
 /*

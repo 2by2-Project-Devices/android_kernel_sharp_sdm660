@@ -24,6 +24,7 @@
 #include "supercall/supercall.h"
 #include "hook/hook_manager.h"
 #include "feature/kernel_umount.h"
+#include "feature/susfs.h"
 #include "compat/kernel_compat.h"
 
 int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
@@ -68,6 +69,8 @@ int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
 		ksu_clear_task_tracepoint_flag_if_needed(current);
 #endif
     }
+
+    ksu_susfs_handle_setresuid(old_uid, new_uid);
 
     // Handle kernel umount
     ksu_handle_umount(old_uid, new_uid);

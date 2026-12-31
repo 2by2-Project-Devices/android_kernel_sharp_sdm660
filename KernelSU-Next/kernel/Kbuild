@@ -6,6 +6,9 @@ kernelsu-objs += feature/sulog.o
 kernelsu-objs += feature/sucompat.o
 kernelsu-objs += feature/shell_su_adb_only.o
 kernelsu-objs += feature/module_blacklist.o
+ifeq ($(CONFIG_KSU_SUSFS),y)
+kernelsu-objs += feature/susfs.o
+endif
 
 kernelsu-objs += hook/hook_manager.o
 kernelsu-objs += hook/lsm_hooks.o

@@ -9,6 +9,7 @@
 #include <linux/task_work.h>
 #include <linux/version.h>
 #include "klog.h" // IWYU pragma: keep
+#include "feature/susfs.h"
 #include "throne_tracker.h"
 #include "runtime/ksud_boot.h"
 #include "compat/kernel_compat.h" // TWA_RESUME on < 5.7
@@ -42,6 +43,7 @@ static void ksu_track_throne_tw_func(struct callback_head *cb)
 	if (current->flags & PF_EXITING)
 		return;
 	track_throne(false);
+	ksu_susfs_packages_changed();
 }
 
 static void ksu_defer_track_throne(void)

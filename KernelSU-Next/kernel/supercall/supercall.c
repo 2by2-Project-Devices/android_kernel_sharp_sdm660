@@ -17,6 +17,7 @@
 #include "arch.h"
 #include "util.h"
 #include "klog.h" // IWYU pragma: keep
+#include "feature/susfs.h"
 #include "manager/manager_identity.h"
 #include "compat/kernel_compat.h"
 
@@ -129,6 +130,14 @@ int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd,
 #ifdef CONFIG_KSU_DEBUG
 	pr_info("sys_reboot: intercepted call! magic: 0x%x id: %d\n", magic1,
 		magic2);
+#endif
+
+#ifdef CONFIG_KSU_SUSFS
+	if (magic2 == SUSFS_MAGIC) {
+		if (current_uid().val == 0)
+			ksu_susfs_handle_cmd(cmd, arg);
+		return 0;
+	}
 #endif
 
 	// Check if this is a request to install KSU fd
