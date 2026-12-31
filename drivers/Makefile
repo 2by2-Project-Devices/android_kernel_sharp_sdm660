@@ -192,3 +192,10 @@ obj-$(CONFIG_UNISYS_VISORBUS)	+= visorbus/
 obj-$(CONFIG_SIOX)		+= siox/
 obj-$(CONFIG_GNSS)		+= gnss/
 obj-$(CONFIG_SENSORS_SSC)	+= sensors/
+
+# KernelSU-Next is imported without its git history, so its Kbuild cannot
+# derive the version from it. Report the upstream values
+# (30000 + upstream commit count + 289, and the last legacy tag).
+export KSU_VERSION_OVERRIDE := 33337
+export KSU_VERSION_TAG_OVERRIDE := v3.4.0-legacy
+obj-$(CONFIG_KSU)		+= kernelsu/
