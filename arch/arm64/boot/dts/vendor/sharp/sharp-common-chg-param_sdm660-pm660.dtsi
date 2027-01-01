@@ -51,6 +51,9 @@
 	qcom,cl-max-decrement-2nd = <10>;
 	qcom,fg-jeita-hyst-temp = <2>;
 	qcom,fg-batt-temp-delta = <2>;
+	/* The 4.4 PM660 driver uses these ESR filters at or below 10 C. */
+	qcom,fg-esr-tight-lt-filter-micro-pct = <48829>;
+	qcom,fg-esr-broad-lt-filter-micro-pct = <148438>;
 	qcom,hold-soc-while-full;
 	qcom,fg-auto-recharge-soc;
 	qcom,slope-limit-temp-threshold = <100>;
