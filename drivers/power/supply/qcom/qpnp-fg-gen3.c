@@ -190,6 +190,8 @@ struct fg_dt_props {
 	int	cl_min_temp;
 	int	cl_max_cap_inc;
 	int	cl_max_cap_dec;
+	int	cl_max_cap_inc_2nd;
+	int	cl_max_cap_dec_2nd;
 	int	cl_max_cap_limit;
 	int	cl_min_cap_limit;
 	int	jeita_hyst_temp;
@@ -234,6 +236,7 @@ struct fg_gen3_chip {
 	char			batt_profile[PROFILE_LEN];
 	int			esr_timer_charging_default[NUM_ESR_TIMERS];
 	int			ki_coeff_full_soc;
+	bool			capacity_learned;
 	bool			ki_coeff_dischg_en;
 	bool			esr_fcc_ctrl_en;
 	bool			esr_flt_cold_temp_en;
@@ -1095,6 +1098,8 @@ static void fg_cap_learning_post_process(struct fg_dev *fg)
 {
 	struct fg_gen3_chip *chip = container_of(fg, struct fg_gen3_chip, fg);
 	int64_t max_inc_val, min_dec_val, old_cap;
+	int inc = chip->dt.cl_max_cap_inc;
+	int dec = chip->dt.cl_max_cap_dec;
 	int rc;
 
 	if (is_qnovo_en(fg)) {
@@ -1105,12 +1110,15 @@ static void fg_cap_learning_post_process(struct fg_dev *fg)
 		chip->cl.final_cc_uah = div64_u64(chip->cl.final_cc_uah, 1000);
 	}
 
-	max_inc_val = chip->cl.learned_cc_uah
-			* (1000 + chip->dt.cl_max_cap_inc);
+	if (chip->capacity_learned) {
+		inc = chip->dt.cl_max_cap_inc_2nd;
+		dec = chip->dt.cl_max_cap_dec_2nd;
+	}
+
+	max_inc_val = chip->cl.learned_cc_uah * (1000 + inc);
 	max_inc_val = div64_u64(max_inc_val, 1000);
 
-	min_dec_val = chip->cl.learned_cc_uah
-			* (1000 - chip->dt.cl_max_cap_dec);
+	min_dec_val = chip->cl.learned_cc_uah * (1000 - dec);
 	min_dec_val = div64_u64(min_dec_val, 1000);
 
 	old_cap = chip->cl.learned_cc_uah;
@@ -1147,6 +1155,8 @@ static void fg_cap_learning_post_process(struct fg_dev *fg)
 	rc = fg_save_learned_cap_to_sram(fg);
 	if (rc < 0)
 		pr_err("Error in saving learned_cc_uah, rc=%d\n", rc);
+	else
+		chip->capacity_learned = true;
 
 	fg_dbg(fg, FG_CAP_LEARN, "final cc_uah = %lld, learned capacity %lld -> %lld uah\n",
 		chip->cl.final_cc_uah, old_cap, chip->cl.learned_cc_uah);
@@ -1156,9 +1166,10 @@ static int fg_cap_learning_process_full_data(struct fg_dev *fg)
 {
 	struct fg_gen3_chip *chip = container_of(fg, struct fg_gen3_chip, fg);
 	int rc;
-	unsigned int cc_soc_sw;
+	int cc_soc_sw;
 	int64_t delta_cc_uah;
-	unsigned int cc_soc_delta_pct;
+	int cc_soc_delta_pct;
+	int min_delta = IS_ENABLED(CONFIG_ARCH_DIAVOLO) ? 30 : 50;
 
 	rc = fg_get_sram_prop(fg, FG_SRAM_CC_SOC_SW, &cc_soc_sw);
 	if (rc < 0) {
@@ -1167,11 +1178,10 @@ static int fg_cap_learning_process_full_data(struct fg_dev *fg)
 	}
 
 	cc_soc_delta_pct =
-		div64_s64((int64_t)(cc_soc_sw - chip->cl.init_cc_soc_sw) * 100,
+		div64_s64(((s64)cc_soc_sw - chip->cl.init_cc_soc_sw) * 100,
 			CC_SOC_30BIT);
 
-	/* If the delta is < 50%, then skip processing full data */
-	if (cc_soc_delta_pct < 50) {
+	if (cc_soc_delta_pct < min_delta) {
 		pr_err("cc_soc_delta_pct: %d\n", cc_soc_delta_pct);
 		return -ERANGE;
 	}
@@ -1179,7 +1189,7 @@ static int fg_cap_learning_process_full_data(struct fg_dev *fg)
 	delta_cc_uah = div64_u64(chip->cl.learned_cc_uah * cc_soc_delta_pct,
 				100);
 	chip->cl.final_cc_uah = chip->cl.init_cc_uah + delta_cc_uah;
-	fg_dbg(fg, FG_CAP_LEARN, "Current cc_soc=%d cc_soc_delta_pct=%u total_cc_uah=%llu\n",
+	fg_dbg(fg, FG_CAP_LEARN, "Current cc_soc=%d cc_soc_delta_pct=%d total_cc_uah=%lld\n",
 		cc_soc_sw, cc_soc_delta_pct, chip->cl.final_cc_uah);
 	return 0;
 }
@@ -5240,6 +5250,21 @@ static int fg_parse_dt(struct fg_gen3_chip *chip)
 		chip->dt.cl_max_cap_dec = DEFAULT_CL_MAX_DEC_DECIPERC;
 	else
 		chip->dt.cl_max_cap_dec = temp;
+
+	/* Sharp narrows the bounds after the first completed cycle. */
+	chip->dt.cl_max_cap_inc_2nd = chip->dt.cl_max_cap_inc;
+	chip->dt.cl_max_cap_dec_2nd = chip->dt.cl_max_cap_dec;
+	if (IS_ENABLED(CONFIG_ARCH_DIAVOLO)) {
+		rc = of_property_read_u32(node, "qcom,cl-max-increment-2nd",
+					  &temp);
+		if (!rc && temp <= chip->dt.cl_max_cap_inc)
+			chip->dt.cl_max_cap_inc_2nd = temp;
+
+		rc = of_property_read_u32(node, "qcom,cl-max-decrement-2nd",
+					  &temp);
+		if (!rc && temp <= chip->dt.cl_max_cap_dec)
+			chip->dt.cl_max_cap_dec_2nd = temp;
+	}
 
 	rc = of_property_read_u32(node, "qcom,cl-min-limit", &temp);
 	if (rc < 0)
