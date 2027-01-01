@@ -55,6 +55,8 @@
 	qcom,slope-limit-temp-threshold = <100>;
 	qcom,slope-limit-coeffs = <2 2 2 2>;
 	qcom,ibatt-cutoff = <819>;
+	/* qcom,ibatt-cutoff of the stock kernel is in units of 122070 nA */
+	qcom,fg-cutoff-current = <100>;
 	qcom,cl-high-thresh = <45>;
 	qcom,cl-low-thresh = <45>;
 };
