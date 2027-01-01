@@ -1337,9 +1337,11 @@ static void fg_cap_learning_update(struct fg_dev *fg)
 	/*
 	 * Prime CC_SOC_SW when the device is not charging or during charge
 	 * termination when the capacity learning is not active.
+	 * On SHV41, copying BATT_SOC at unplug loses the accumulated
+	 * charge when the voltage estimate has drifted. Keep the counter
+	 * until charge termination or the start of a new learning cycle.
 	 */
-
-	if (prime_cc) {
+	if (prime_cc && (!IS_ENABLED(CONFIG_ARCH_DIAVOLO) || fg->charge_done)) {
 		if (fg->charge_done)
 			cc_soc_sw = CC_SOC_30BIT;
 		else
