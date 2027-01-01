@@ -41,6 +41,8 @@
 	qcom,fg-delta-soc-thr = <1>;
 	qcom,fg-recharge-soc-thr = <90>;
 	qcom,fg-rsense-sel = <0>;
+	/* SHV41 uses the same full SOC Ki on both sides of a cable change. */
+	qcom,ki-coeff-full-dischg = <733>;
 	qcom,fg-jeita-thresholds = <0 15 45 55>;
 	qcom,cl-start-capacity = <40>;
 	qcom,cl-min-temp = <150>;
