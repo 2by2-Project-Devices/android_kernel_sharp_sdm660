@@ -76,6 +76,7 @@
 #define ESR_TIMER_CHG_INIT_OFFSET	2
 #define ESR_EXTRACTION_ENABLE_WORD	19
 #define ESR_EXTRACTION_ENABLE_OFFSET	0
+#define VOLTAGE_MODE_SAT_CLEAR_BIT	BIT(3)
 #define PROFILE_LOAD_WORD		24
 #define PROFILE_LOAD_OFFSET		0
 #define ESR_RSLOW_DISCHG_WORD		34
@@ -2598,6 +2599,26 @@ static int fg_config_esr_sw(struct fg_dev *fg)
 	return 0;
 }
 
+#ifdef CONFIG_ARCH_DIAVOLO
+/* Sharp checks the CC_SOC auto-clear bit again on charger insertion. */
+static int fg_restore_soc_auto_clear(struct fg_dev *fg)
+{
+	u8 val;
+	int rc;
+
+	rc = fg_sram_read(fg, ESR_EXTRACTION_ENABLE_WORD,
+			  ESR_EXTRACTION_ENABLE_OFFSET, &val, 1, FG_IMA_DEFAULT);
+	if (rc < 0 || (val & VOLTAGE_MODE_SAT_CLEAR_BIT))
+		return rc;
+
+	pr_info("Restoring CC_SOC auto-clear on charge start\n");
+	return fg_sram_masked_write(fg, ESR_EXTRACTION_ENABLE_WORD,
+				    ESR_EXTRACTION_ENABLE_OFFSET,
+				    VOLTAGE_MODE_SAT_CLEAR_BIT,
+				    VOLTAGE_MODE_SAT_CLEAR_BIT, FG_IMA_DEFAULT);
+}
+#endif
+
 static void status_change_work(struct work_struct *work)
 {
 	struct fg_dev *fg = container_of(work,
@@ -2617,14 +2638,14 @@ static void status_change_work(struct work_struct *work)
 
 	rc = power_supply_get_property(fg->batt_psy, POWER_SUPPLY_PROP_STATUS,
 			&prop);
-	rc = fg_config_esr_sw(fg);
-	if (rc < 0)
-		pr_err("Failed to config SW ESR rc=%d\n", rc);
-
 	if (rc < 0) {
 		pr_err("Error in getting charging status, rc=%d\n", rc);
 		goto out;
 	}
+
+	rc = fg_config_esr_sw(fg);
+	if (rc < 0)
+		pr_err("Failed to config SW ESR rc=%d\n", rc);
 
 	fg->charge_status = prop.intval;
 	rc = power_supply_get_property(fg->batt_psy,
@@ -2678,6 +2699,15 @@ static void status_change_work(struct work_struct *work)
 			pr_err("Error in configuring ki_coeff_full_soc rc:%d\n",
 				rc);
 	}
+
+#ifdef CONFIG_ARCH_DIAVOLO
+	if (fg->prev_charge_status == POWER_SUPPLY_STATUS_DISCHARGING &&
+	    fg->charge_status == POWER_SUPPLY_STATUS_CHARGING) {
+		rc = fg_restore_soc_auto_clear(fg);
+		if (rc < 0)
+			pr_err("Error restoring CC_SOC auto-clear, rc=%d\n", rc);
+	}
+#endif
 
 	fg_ttf_update(fg);
 	fg->prev_charge_status = fg->charge_status;
@@ -4102,7 +4132,6 @@ static const struct power_supply_desc fg_psy_desc = {
 
 #define DEFAULT_ESR_CHG_TIMER_RETRY	8
 #define DEFAULT_ESR_CHG_TIMER_MAX	16
-#define VOLTAGE_MODE_SAT_CLEAR_BIT	BIT(3)
 static int fg_hw_init(struct fg_dev *fg)
 {
 	struct fg_gen3_chip *chip = container_of(fg, struct fg_gen3_chip, fg);
