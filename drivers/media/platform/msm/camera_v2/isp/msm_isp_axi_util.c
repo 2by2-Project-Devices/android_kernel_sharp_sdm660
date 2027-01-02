@@ -3732,7 +3732,8 @@ static int msm_isp_request_frame(struct vfe_device *vfe_dev,
 		vfe_dev->hw_info->vfe_ops.axi_ops.get_pingpong_status(vfe_dev);
 
 	/* As MCT is still processing it, need to drop the additional requests*/
-	if (vfe_dev->isp_page->drop_reconfig &&
+	if (!IS_ENABLED(CONFIG_MSMB_CAMERA_SHARP) &&
+		vfe_dev->isp_page->drop_reconfig &&
 		frame_src == VFE_PIX_0) {
 		pr_err("%s: MCT has not yet delayed %d drop request %d\n",
 			__func__, vfe_dev->isp_page->drop_reconfig, frame_id);
@@ -3753,22 +3754,20 @@ static int msm_isp_request_frame(struct vfe_device *vfe_dev,
 		(stream_info->undelivered_request_cnt <=
 			MAX_BUFFERS_IN_HW)
 		) {
-		pr_debug("%s:%d invalid time to request frame %d try drop_reconfig\n",
+		pr_debug("%s:%d invalid time to request frame %d\n",
 			__func__, __LINE__, frame_id);
-		vfe_dev->isp_page->drop_reconfig = 1;
-		return 0;
+		goto defer;
 	} else if ((vfe_dev->axi_data.src_info[frame_src].active) &&
 			((frame_id ==
 			vfe_dev->axi_data.src_info[frame_src].frame_id) ||
 			(frame_id == vfe_dev->irq_sof_id)) &&
 			(stream_info->undelivered_request_cnt <=
 				MAX_BUFFERS_IN_HW)) {
-		vfe_dev->isp_page->drop_reconfig = 1;
-		pr_debug("%s: vfe_%d request_frame %d cur frame id %d pix %d try drop_reconfig\n",
+		pr_debug("%s: vfe_%d request_frame %d cur frame id %d pix %d\n",
 			__func__, vfe_dev->pdev->id, frame_id,
 			vfe_dev->axi_data.src_info[VFE_PIX_0].frame_id,
 			vfe_dev->axi_data.src_info[VFE_PIX_0].active);
-		return 0;
+		goto defer;
 	} else if ((vfe_dev->axi_data.src_info[frame_src].active && (frame_id !=
 		vfe_dev->axi_data.src_info[frame_src].frame_id +
 		vfe_dev->axi_data.src_info[frame_src].sof_counter_step)) ||
@@ -3800,8 +3799,12 @@ static int msm_isp_request_frame(struct vfe_device *vfe_dev,
 			__func__, __LINE__, vfe_dev->pdev->id, frame_id,
 			stream_info->activated_framedrop_period,
 			stream_info->stream_id);
-		vfe_dev->isp_page->drop_reconfig = 1;
-		return 0;
+		if (IS_ENABLED(CONFIG_MSMB_CAMERA_SHARP)) {
+			stream_info->current_framedrop_period =
+				MSM_VFE_STREAM_STOP_PERIOD;
+			msm_isp_cfg_framedrop_reg(stream_info);
+		}
+		goto defer;
 	}
 
 	spin_lock_irqsave(&stream_info->lock, flags);
@@ -3944,6 +3947,17 @@ static int msm_isp_request_frame(struct vfe_device *vfe_dev,
 	spin_unlock_irqrestore(&stream_info->lock, flags);
 
 	return rc;
+defer:
+	/*
+	 * Sharp's 4.4 camera stack has no shared ISP state page. It cannot
+	 * retry the request or clear drop_reconfig, so setting it would
+	 * reject every subsequent PIX request, even after a close and open.
+	 * Return just the missed buffer through the existing error path.
+	 */
+	if (!IS_ENABLED(CONFIG_MSMB_CAMERA_SHARP)) {
+		vfe_dev->isp_page->drop_reconfig = 1;
+		return 0;
+	}
 error:
 	rc = msm_isp_return_empty_buffer(vfe_dev, stream_info,
 		user_stream_id, frame_id, buf_index, frame_src);
