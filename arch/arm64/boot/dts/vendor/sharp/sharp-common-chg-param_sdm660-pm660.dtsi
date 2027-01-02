@@ -72,15 +72,59 @@
 /****************************************/
 
 /*
- * qcom,vph-low-threshold-uv, qcom,vph-high-threshold-uv and
- * qcom,soc-low-threshold of qcom,bcl in the stock 4.4 device tree. The high
- * threshold is where the mitigation ends.
+ * The stock 4.4 kernel takes all four big cores away below 3.4 V and gives
+ * them back above 3.6 V. An aged battery does not return to 3.6 V under load
+ * below about half charge, so they stay away until the charger is connected.
+ *
+ * Limit in steps instead. Each one ends on its own, 70 to 100 mV above its
+ * start. The last one keeps its distance to qcom,fg-empty-voltage.
  */
 &pm660_vbat_adc {
-	temperature = <3400>;
-	hysteresis = <200>;
+	temperature = <3200>;
+	hysteresis = <100>;
 };
 
+&thermal_zones {
+	vbat_adc {
+		trips {
+			diavolo_vbat_freq: vbat-freq {
+				temperature = <3350>;
+				hysteresis = <70>;
+				type = "passive";
+			};
+
+			diavolo_vbat_cores: vbat-cores {
+				temperature = <3280>;
+				hysteresis = <80>;
+				type = "passive";
+			};
+		};
+
+		cooling-maps {
+			/* 1747200 kHz */
+			vbat_freq_map4 {
+				trip = <&diavolo_vbat_freq>;
+				cooling-device = <&CPU4 3 3>;
+			};
+
+			vbat_cores_map6 {
+				trip = <&diavolo_vbat_cores>;
+				cooling-device =
+					<&cpu6_isolate THERMAL_MAX_LIMIT
+						THERMAL_MAX_LIMIT>;
+			};
+
+			vbat_cores_map7 {
+				trip = <&diavolo_vbat_cores>;
+				cooling-device =
+					<&cpu7_isolate THERMAL_MAX_LIMIT
+						THERMAL_MAX_LIMIT>;
+			};
+		};
+	};
+};
+
+/* qcom,soc-low-threshold of qcom,bcl in the stock 4.4 device tree */
 &pm660_low_soc {
 	temperature = <5>;
 };
